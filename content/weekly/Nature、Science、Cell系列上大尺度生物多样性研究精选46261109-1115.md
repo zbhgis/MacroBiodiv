@@ -150,7 +150,7 @@ DOI：https://doi.org/10.1038/s41467-026-79098-0
 
 ## 1.信息
 
-标题：Extinction risks in deep-sea populations revealed by genomic data and ecological niche modeling 通过基因组数据和生态位模型分析，揭示深海种群的灭绝风险
+标题：The global distribution of plant diversity 植物多样性的全球分布
 
 DOI：https://doi.org/10.1038/s41477-026-02463-w
 
