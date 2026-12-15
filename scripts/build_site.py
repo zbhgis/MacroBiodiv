@@ -22,7 +22,7 @@
 
 设计要点（样式与交互框架照搬 GeoSciPlot，把图片瀑布流换成文献信息卡片）：
   · 顶部菜单栏（.mnav）：sticky 毛玻璃，移植主站 zbhgis.com 的 header；全部页面由
-    page_shell 统一注入；左站点名 / 右导航组（每周速递 · 全站统计 · 更多▾ 纯 CSS 下拉）
+    page_shell 统一注入；左站点名 / 右导航组（每周速递 · 全站统计 · 工具▾ 纯 CSS 下拉）
   · 详情页为公众号推文式排版（对齐「浩瀚地学」文献精选推文实测规格）：窄栏 677px、
     居中标题块 + accent 通栏底线、左竖线节标题（1.信息/2.摘要/3.图表/4.引用）、
     「字段名：值」字段行、摘要 15px/1.8 左对齐、图表图片淡蓝光晕
@@ -257,7 +257,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
     ] + ([f'<meta name="keywords" content="{esc(keywords)}">'] if keywords else []))
     # ── 顶部菜单栏：全部页面共用，样式对齐主站 zbhgis.com（v3-nav 同源）。
     #    左站点名 / 右导航组：每周速递（/weekly/）· 全站统计（/statistics/，按 path 标 active）
-    #    · 更多▾ 下拉（hover / focus-visible 展开，纯 CSS；zbhgis 与 GeoSciPlot 外链）。
+    #    · 工具▾ 下拉（hover / focus-visible 展开，纯 CSS；工具箱 / GeoSciPlot / MacroBiodiv 三项与主站一致）。
     #    菜单项与下拉项均带主站同款 14/15px stroke 图标；≤640px 转 details 汉堡 ──
     is_weekly = path.startswith("/weekly")
     is_stats = path.startswith("/statistics")
@@ -271,8 +271,10 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
     ico_chart = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-4"/></svg>')
     ico_info = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>')
     ico_rss = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1" fill="currentColor" stroke="none"/></svg>')
-    ico_globe = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>')
-    # GeoSciPlot 图标与主站「更多」菜单同款（图片样式：方框 + 圆点 + 山形）
+    # 「工具」下拉（与主站 / GeoSciPlot 同口径）：工具箱 → GeoSciPlot → MacroBiodiv
+    ico_tools = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>')
+    ico_mb = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>')
+    # GeoSciPlot 图标与主站「工具」菜单同款（图片样式：方框 + 圆点 + 山形）
     ico_geosci = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>')
     nav = f"""<header class="mnav">
 <nav class="mnav-in">
@@ -282,10 +284,11 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a class="mnav-link" data-active="{str(is_weekly).lower()}" href="/weekly/"{cur_w}>{ico_send}每周速递</a></li>
 <li><a class="mnav-link" data-active="{str(is_stats).lower()}" href="/statistics/"{cur_s}>{ico_chart}全站统计</a></li>
 <li><a class="mnav-link" data-active="{str(is_about).lower()}" href="/about/"{cur_a}>{ico_info}关于本站</a></li>
-<li class="mnav-more"><button type="button" class="mnav-link mnav-more-trigger" aria-haspopup="true" title="更多站点">更多<svg class="mnav-more-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<li class="mnav-more"><button type="button" class="mnav-link mnav-more-trigger" aria-haspopup="true" title="工具">工具<svg class="mnav-more-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 <ul class="mnav-dd">
-<li><a href="https://zbhgis.com" rel="noopener" target="_blank">{ico_globe}zbhgis</a></li>
+<li><a href="https://www.zbhgis.com/tools" rel="noopener" target="_blank">{ico_tools}工具箱</a></li>
 <li><a href="https://geosciplot.zbhgis.com" rel="noopener" target="_blank">{ico_geosci}GeoSciPlot</a></li>
+<li><a href="https://macrobiodiv.zbhgis.com" rel="noopener" target="_blank">{ico_mb}MacroBiodiv</a></li>
 </ul></li>
 </ul>
 <details class="mnav-m">
@@ -296,8 +299,9 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a href="/statistics/"{cur_s}>{ico_chart}全站统计</a></li>
 <li><a href="/about/"{cur_a}>{ico_info}关于本站</a></li>
 <li class="mnav-dd-sep"></li>
-<li><a href="https://zbhgis.com" rel="noopener" target="_blank">{ico_globe}zbhgis</a></li>
+<li><a href="https://www.zbhgis.com/tools" rel="noopener" target="_blank">{ico_tools}工具箱</a></li>
 <li><a href="https://geosciplot.zbhgis.com" rel="noopener" target="_blank">{ico_geosci}GeoSciPlot</a></li>
+<li><a href="https://macrobiodiv.zbhgis.com" rel="noopener" target="_blank">{ico_mb}MacroBiodiv</a></li>
 </ul>
 </details>
 </nav>
