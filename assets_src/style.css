@@ -674,13 +674,13 @@ html[data-theme=light] .st-tc3{--tc:#7553a0}html[data-theme=light] .st-tc4{--tc:
 
 /* ════════════════════════════════════════════════════════════════════════
    工具风统一（2026-12-26）：对齐主站 /tools 的 tool.css 设计语言 ——
-   深暖底 #07080a · 暖白 #f4f1e9 · 遥感橙 #df5235 · 920 窄栏 · 发丝线 ·
+   深暖底 #07080a · 暖白 #f4f1e9 · 遥感橙 #df5235 · 1320 宽屏（2026-12-26 二次调整）· 发丝线 ·
    面包屑顶栏（非吸顶）· 胶囊筛选 · 工具卡。上方旧 V3 规则保留为基线，
    本节按同一 token 覆盖形状、间距与排版。
    ════════════════════════════════════════════════════════════════════════ */
-/* ── 顶栏：非吸顶 · 无底边 · 920 容器 · 面包屑 13px muted ── */
+/* ── 顶栏：非吸顶 · 无底边 · 1320 宽屏容器 · 面包屑 13px muted ── */
 .mnav{position:relative;background:transparent;border-bottom:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.mnav-in{max-width:920px;padding:20px 24px 0;height:auto;justify-content:flex-start;gap:0 24px;font-size:13px;letter-spacing:.02em}
+.mnav-in{max-width:1320px;padding:20px 24px 0;height:auto;justify-content:flex-start;gap:0 24px;font-size:13px;letter-spacing:.02em}
 .mnav-crumbs{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
 .mnav-pre{display:inline-flex;align-items:center;gap:8px}
 .mnav-crumbs a{color:var(--dim);transition:color .16s}
@@ -700,9 +700,9 @@ html[data-theme=light] .st-tc3{--tc:#7553a0}html[data-theme=light] .st-tc4{--tc:
 .mnav-dd a{padding:8px 12px;border-radius:7px;font-size:13px;color:var(--dim)}
 .mnav-dd a:hover{color:var(--text);background:var(--card2)}
 .mnav-dd-sep{background:var(--line);margin:5px 4px}
-/* ── 容器：920 窄栏；仅在中窄屏（右侧控件队列可能压到正文）给右内边距让位 ── */
-.wrap{max-width:920px;padding:0 24px}
-@media (min-width:641px) and (max-width:1040px){.wrap{padding-right:74px}}
+/* ── 容器：1320 宽屏；仅在中窄屏（右侧控件队列可能压到正文）给右内边距让位 ── */
+.wrap{max-width:1320px;padding:0 24px}
+@media (min-width:641px) and (max-width:1470px){.wrap{padding-right:74px}}
 @media (max-width:640px){.wrap{padding:0 16px}.mnav-in{padding:16px 16px 0;gap:8px}.mnav-pre{display:none}}
 /* ── 右侧控件队列：工具方角按钮 38px（对齐 .t-btn 的 9px 圆角），半透明实底浮在图上可读 ── */
 .fab{right:18px;gap:8px}
@@ -731,7 +731,7 @@ h1 img.logo{height:32px;width:32px;flex:none;border-radius:8px;box-shadow:0 0 0 
 .toolbar{margin:30px 0 0;padding:16px 20px 14px;gap:10px;align-items:center;border:1px solid var(--line);border-bottom:none;border-radius:14px 14px 0 0;background:var(--card)}
 #filters{margin:0;padding:2px 20px 16px;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--card)}
 body:has(#filters[hidden]) .toolbar{border-bottom:1px solid var(--line);border-radius:14px}
-.searchbox{flex:1 1 280px;max-width:440px;height:38px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.32);transition:border-color .16s,background-color .16s}
+.searchbox{flex:1 1 280px;max-width:560px;height:38px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.32);transition:border-color .16s,background-color .16s}
 :root[data-theme=light] .searchbox{background:rgba(255,255,255,.62)}
 .searchbox:focus-within{border-color:var(--accent);background:rgba(0,0,0,.46)}
 :root[data-theme=light] .searchbox:focus-within{background:#fff}
@@ -765,8 +765,9 @@ select:hover,.dateinp:hover,.hexinp:hover{border-color:var(--line2);color:var(--
 .chips .chip-act{padding:5px 11px;border-style:dashed;font-size:11.5px}
 .colorbox input[type=color]{width:28px;height:28px}
 .tolrange{accent-color:var(--accent)}
-/* ── 卡片瀑布流：920 容器下 3 列（与旧 1180/4 列同卡宽），工具卡 14px 圆角 ── */
-.grid{columns:3;column-gap:18px;margin-top:24px}
+/* ── 卡片瀑布流：1320 宽屏下 4 列（单卡约 300px）；≤1199 3 列、≤760 2 列、≤430 1 列；工具卡 14px 圆角 ── */
+.grid{columns:4;column-gap:18px;margin-top:24px}
+@media (max-width:1199px){.grid{columns:3}}
 @media (max-width:760px){.grid{columns:2;column-gap:12px}}
 @media (max-width:430px){.grid{columns:1}}
 .card{margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .16s,background-color .16s}
@@ -790,7 +791,7 @@ footer.site{margin-top:52px;padding:22px 0 56px;border-top:1px solid var(--line)
 footer.site a{transition:color .16s}
 footer.site a:hover{color:var(--accent)}
 /* ── 搜索页 / 关于 / 统计 / 速递：对齐工具输入与卡片形状 ── */
-.spage-q{max-width:520px;margin:26px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.32);font-family:var(--mono);font-size:13.5px;color:var(--text)}
+.spage-q{max-width:640px;margin:26px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.32);font-family:var(--mono);font-size:13.5px;color:var(--text)}
 .spage-q:focus{border-color:var(--accent);background:rgba(0,0,0,.46)}
 :root[data-theme=light] .spage-q{background:rgba(255,255,255,.62)}
 :root[data-theme=light] .spage-q:focus{background:#fff}
@@ -798,7 +799,7 @@ footer.site a:hover{color:var(--accent)}
 .sres:hover{background:var(--card2)}
 .sres-id{font-size:14px;font-weight:500}
 .about-wrap{padding:24px 0 12px}
-.about-wrap .wk-content{max-width:720px}
+.about-wrap .wk-content{max-width:820px}
 .st-hero{gap:12px;margin:26px 0 0}
 .st-tile{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px 14px}
 .st-tile:before{height:2px}

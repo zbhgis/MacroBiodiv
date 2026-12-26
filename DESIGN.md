@@ -52,10 +52,10 @@ fetch_doi.py ──► llm.py ──► admin.py ──► build_site.py ──�
   布局零改动。**菜单栏 .mnav 与大标题 clamp 为固定框架，保持 px 不参与调节**；
   FAB「A」按钮切换（标准/放大两档），偏好存 localStorage `mbd-fs`，head 内联脚本渲染前置位防闪烁
 - **形状分层（2026-12-26 工具风）**：①「控件」统一 **9px 圆角矩形**（按钮/输入框/select/日期/搜索壳），高 38px、`--fs-sm`——取代旧的胶囊体系；②「容器」**14px 圆角**（工具条筛选卡、文献卡片、统计卡、下拉面板）；徽章为 10.5px 小圆角标签。控件行 `align-items:center`；表单控件不继承 body 字体，每个 button/input/select 显式写 `var(--mono)` 或 `var(--sans)` + 字号
-- **容器 920px 居中**（对齐主站工具页 `.t-wrap`，2026-12-26 由 1180px 收窄）；页面左右 padding 24px；**桌面端右内边距 74px** 给右侧悬浮队列让位（641–1040px 生效；≤640px 队列转横排贴底）
+- **容器 1320px 居中（宽屏）**（2026-12-26 二次调整：初版 920 窄栏后按用户要求放宽；旧版 1180px）；页面左右 padding 24px；**桌面端右内边距 74px** 给右侧悬浮队列让位（641–1470px 生效，宽屏下 1320 容器 + 74px 留白仍不会与右侧队列相撞；≤640px 队列转横排贴底）
 - 滚动条（同主站）：`html{scrollbar-gutter:stable}`；Firefox 走 `@supports not selector(::-webkit-scrollbar)` 隔离的 `scrollbar-width:thin`；WebKit 10px track 透明、thumb 透明边 3px 内缩成 4px 细条
-- 断点：1040px 起内容区右侧留出 74px 队列位；首页瀑布流 3 列（>760px）→ 2 列（≤760px）→ 1 列（≤430px），列距 18px / 12px
-- **次级路由版式**：搜索 / 统计 / RSS 订阅 / 每周速递列表 / 关于本站与首页同一套 `header.site`（kicker `MACROBIODIV · XX` + `.spage-title` clamp(26,4.4vw,38) + `.lede` 15px）和同一 920px `.wrap`；每周速递**文章页**仍是独立三栏阅读版式（左文章导航 + 760 正文 + 右 TOC，顶栏 920 居中），未改骨架
+- 断点：≤1470px（且 >640px）内容区右侧留出 74px 队列位；首页瀑布流 4 列（≥1200px）→ 3 列（≤1199px）→ 2 列（≤760px）→ 1 列（≤430px），列距 18px / 12px
+- **次级路由版式**：搜索 / 统计 / RSS 订阅 / 每周速递列表 / 关于本站与首页同一套 `header.site`（kicker `MACROBIODIV · XX` + `.spage-title` clamp(26,4.4vw,38) + `.lede` 15px）和同一 1320px `.wrap`；每周速递**文章页**仍是独立三栏阅读版式（左文章导航 + 760 正文 + 右 TOC，顶栏 920 居中），未改骨架
 
 ### 2.3 右侧悬浮按钮队列
 
@@ -66,7 +66,7 @@ fetch_doi.py ──► llm.py ──► admin.py ──► build_site.py ──�
 
 ### 2.4 顶部菜单栏（`.mnav`，2026-12-26 改为面包屑顶栏）
 
-**非吸顶**细栏（对齐主站工具页 `.t-nav`）：`position:static`，无毛玻璃、无底边；内栏 `max-width:920px`，`padding:20px 24px 0`，高约 36px，13px 字号；`html` 滚动时自然滚走，把首屏高度让给内容。
+**非吸顶**细栏（对齐主站工具页 `.t-nav`）：`position:static`，无毛玻璃、无底边；内栏 `max-width:1320px`，`padding:20px 24px 0`，高约 36px，13px 字号；`html` 滚动时自然滚走，把首屏高度让给内容。
 
 - 左：**面包屑** `浩瀚地学 / 工具箱 / MacroBiodiv`——前两段是外链（`https://www.zbhgis.com/`、`https://www.zbhgis.com/tools`），`/` 为 `--faint` 分隔，当前站名用 `--text`、字重 600 不加链接；旧 logo 图与站名 brand 行去掉（首页大标题自身已带 logo）
 - 右：本站分区文字链接（13px、`--dim`，hover 变 `--text`，当前分区 `data-active` + `aria-current` 变遥感橙）：**RSS 订阅 / 每周速递 / 全站统计 / 关于本站**；不再有「更多▾」下拉和 14px 前置图标
@@ -131,7 +131,7 @@ fetch_doi.py ──► llm.py ──► admin.py ──► build_site.py ──�
   无封面条目必 404 一次才落到占位块——静态首屏本有 `elif cov:` 守卫不受影响）；
   说明区 `.c-cap` = 徽章行（文章类型 + 期刊）+ 主标题（**中文优先**，悬停显示另一语言
   原题，3 行截断）
-- 瀑布流 **CSS multi-columns**：**3 列**、列距 18px；≤760px 2 列（列距 12px）、≤430px 1 列（2026-12-26 随 920px 容器由 4 列收为 3 列，保持与旧卡宽一致）；
+- 瀑布流 **CSS multi-columns**：**4 列**（1320 宽屏下每列约 300px）、列距 18px；≤1199px 3 列、≤760px 2 列（列距 12px）、≤430px 1 列（2026-12-26 宽屏二期由 3 列恢复 4 列）；
   `break-inside:avoid` 防卡片跨列截断；卡片 14px 圆角、描边 `--line`；hover 仅边框变橙（2026-12-26 起；此前蓝，无阴影）；
   **首屏 30 张由 Python 静态输出**（爬虫/AI 引擎友好），翻页与筛选由 JS 重渲染，两者输出必须完全一致（构建期 `sort_items` 与 JS `cmp` 同序；封面字段 `cv` 构建期写死带 `?v=`，静态与 JS 渲染同源）
 - 分页 20/30/50；页码窗口随视口收窄；**页码窗口规则三处统一**（2026-10-11）：首页/搜索
@@ -819,7 +819,7 @@ build_site.py：整体拷到 site/assets/covers/（镜像式，删除不残留�
 | 文章图片外链直显 + 前端多源降级（2026-10 定） | 几千张规模：入库/本地化会把仓库或部署包撑到 GB 级；外链零存储负担，可靠性靠 cdn → fastly → gcore → raw 逐源自动切换 |
 | 菜单栏 active 构建期静态判定 | `path` 在生成时已知，无需 JS 参与；静态首屏与 JS 渲染天然一致 |
 | 菜单栏右端只放一枚占位按钮 | 用户要求预留（功能未定）；样式取主站 `.v3-nav-icon` 语言，之后挂功能只动 `page_shell` 一处 |
-| 视觉统一为工具风（2026-12-26） | 主站、文章站与各工具页共用同一套深暖橙语言（近黑底 / 暖白字 / 遥感橙 / IBM Plex Mono / 920 窄栏 / 面包屑细顶栏 / 9px 直角控件 + 14px 圆角卡）；两个子站（MacroBiodiv、GeoSciPlot）一次性对齐，样式真源仍是各自 `assets_src/style.css`，覆盖块集中在文件末尾「工具风统一」一节，便于日后对照主站 `tool.css` 维护 |
+| 视觉统一为工具风（2026-12-26） | 主站、文章站与各工具页共用同一套深暖橙语言（近黑底 / 暖白字 / 遥感橙 / IBM Plex Mono / 1320 宽屏 / 面包屑细顶栏 / 9px 直角控件 + 14px 圆角卡）；两个子站（MacroBiodiv、GeoSciPlot）一次性对齐，样式真源仍是各自 `assets_src/style.css`，覆盖块集中在文件末尾「工具风统一」一节，便于日后对照主站 `tool.css` 维护 |
 | 详情页中文标题/摘要优先 | 站点受众为中文读者；英文原题保留（副行/折叠/悬停）保证溯源 |
 | 不抓出版社页面 | Cloudflare 反爬不可靠；代价是出版社精确栏目名需手动补（关键词已改由 OpenAlex 词表自动采集） |
 | 去掉 titles.csv | 条目少结构稳，papers.json 单源比双写可靠 |
