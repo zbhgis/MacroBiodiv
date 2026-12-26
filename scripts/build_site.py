@@ -276,6 +276,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
     ico_mb = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>')
     # GeoSciPlot 图标与主站「工具」菜单同款（图片样式：方框 + 圆点 + 山形）
     ico_geosci = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>')
+    ico_article = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>')
     nav = f"""<header class="mnav">
 <nav class="mnav-in">
 <div class="mnav-crumbs">
@@ -287,6 +288,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a class="mnav-link" data-active="{str(is_weekly).lower()}" href="/weekly/"{cur_w}>每周速递</a></li>
 <li><a class="mnav-link" data-active="{str(is_stats).lower()}" href="/statistics/"{cur_s}>全站统计</a></li>
 <li><a class="mnav-link" data-active="{str(is_about).lower()}" href="/about/"{cur_a}>关于本站</a></li>
+<li class="mnav-more" data-open="false"><button type="button" class="mnav-link mnav-more-trigger" aria-haspopup="true" aria-expanded="false">更多<svg class="mnav-more-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button><ul class="mnav-dd mnav-more-dd"><li><a href="https://www.zbhgis.com/" target="_blank" rel="noopener"><svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>浩瀚地学</a></li><li><a href="https://article.zbhgis.com/" target="_blank" rel="noopener">{ico_article}文章</a></li><li><a href="https://www.zbhgis.com/tools" target="_blank" rel="noopener">{ico_tools}工具</a></li><li class="mnav-dd-sep" role="separator"></li><li><a href="https://geosciplot.zbhgis.com/" target="_blank" rel="noopener">{ico_geosci}GeoSciPlot</a></li></ul></li>
 </ul>
 <details class="mnav-m">
 <summary class="mnav-icon" title="菜单" aria-label="打开菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
@@ -295,13 +297,16 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a href="/weekly/"{cur_w}>每周速递</a></li>
 <li><a href="/statistics/"{cur_s}>全站统计</a></li>
 <li><a href="/about/"{cur_a}>关于本站</a></li>
-<li class="mnav-dd-sep"></li>
-<li><a href="https://www.zbhgis.com/tools" rel="noopener" target="_blank">工具箱</a></li>
+<li class="mnav-dd-sep" role="separator"></li>
 <li><a href="https://www.zbhgis.com/" rel="noopener" target="_blank">浩瀚地学</a></li>
+<li><a href="https://article.zbhgis.com/" rel="noopener" target="_blank">文章</a></li>
+<li><a href="https://www.zbhgis.com/tools" rel="noopener" target="_blank">工具</a></li>
+<li><a href="https://geosciplot.zbhgis.com/" rel="noopener" target="_blank">GeoSciPlot</a></li>
 </ul>
 </details>
 </nav>
-</header>"""
+</header>
+<script>(function(){{var m=document.querySelector(".mnav-more");if(!m)return;var b=m.querySelector(".mnav-more-trigger");function set(o){{m.setAttribute("data-open",o?"true":"false");b.setAttribute("aria-expanded",o?"true":"false");}}b.addEventListener("click",function(e){{e.stopPropagation();set(m.getAttribute("data-open")!=="true");}});document.addEventListener("click",function(e){{if(!m.contains(e.target))set(false);}});document.addEventListener("keydown",function(e){{if(e.key==="Escape")set(false);}});}})();</script>"""
     # bare=True（每周速递等全宽页面）：正文不进 .wrap（自带容器），仅 footer 包一层
     fab = f"""<div class="fab"><a class="tbtn" href="{up}search/" title="全站搜索" aria-label="全站搜索"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg></a><a class="tbtn" href="/" title="返回 Home（文献库首页）" aria-label="返回 Home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8 8 3l5.5 5M4 7v6h8V7"/></svg></a><a class="tbtn" href="{gh}" rel="noopener" target="_blank" title="在 GitHub 查看仓库（数据与索引）"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a><button type="button" class="tbtn tbtn-fs" id="fsBtn" title="字号：标准">A</button><button type="button" class="tbtn" id="themeBtn" title="切换明暗主题" aria-label="切换明暗主题"><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.8v2.2m0 14v2.2M21.2 12H19M5 12H2.8m14.5 6.2-1.6-1.6M8.3 8.3 6.7 6.7m10.8 0-1.6 1.6M8.3 15.7l-1.6 1.6"/></svg><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/></svg></button><button type="button" class="tbtn" id="topBtn" title="回到顶部" aria-label="回到顶部"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13.5v-9M4.5 8 8 4.5 11.5 8"/></svg></button></div>"""
     foot = f"""<footer class="site">

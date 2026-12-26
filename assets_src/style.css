@@ -693,6 +693,18 @@ html[data-theme=light] .st-tc3{--tc:#7553a0}html[data-theme=light] .st-tc4{--tc:
 .mnav-link:after{display:none}
 .mnav-link:hover{color:var(--text)}
 .mnav-link[data-active=true]{color:var(--accent)}
+/* 更多：顶栏最右侧下拉（默认 hover / 键盘聚焦展开，触屏点击由内联脚本切 data-open） */
+.mnav-more{position:relative}
+.mnav-more-trigger{padding:4px 8px;font-family:inherit;font-size:13px;letter-spacing:.02em;border:none;background:none;cursor:pointer}
+.mnav-more-caret{width:11px;height:11px}
+.mnav-more:hover .mnav-more-caret,.mnav-more[data-open=true] .mnav-more-caret,.mnav-more:has(.mnav-more-trigger:focus-visible) .mnav-more-caret{transform:rotate(180deg)}
+.mnav-more-dd{top:100%;right:0;min-width:168px;margin-top:0;padding:6px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:60}
+.mnav-more-dd::before{content:"";position:absolute;left:0;right:0;top:-6px;height:6px}
+.mnav-more[data-open=true] .mnav-more-dd{display:block}
+.mnav-more-dd a{gap:8px;padding:8px 12px;border-radius:7px;font-size:13px;color:var(--dim)}
+.mnav-more-dd a .mnav-ico{width:14px;height:14px;color:var(--faint);flex:none}
+.mnav-more-dd a:hover{color:var(--text);background:var(--card2)}
+.mnav-more-dd .mnav-dd-sep{height:1px;background:var(--line);margin:5px 4px}
 .mnav-m{margin-left:auto}
 .mnav-icon{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);transition:color .16s,border-color .16s,background-color .16s}
 .mnav-icon:hover,.mnav-m[open] .mnav-icon{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
