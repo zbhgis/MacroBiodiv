@@ -69,8 +69,8 @@ fetch_doi.py ──► llm.py ──► admin.py ──► build_site.py ──�
 **非吸顶**细栏（对齐主站工具页 `.t-nav`）：`position:static`，无毛玻璃、无底边；内栏 `max-width:1320px`，`padding:20px 24px 0`，高约 36px，13px 字号；`html` 滚动时自然滚走，把首屏高度让给内容。
 
 - 左：**面包屑** `浩瀚地学 / 工具箱 / MacroBiodiv`——前两段是外链（`https://www.zbhgis.com/`、`https://www.zbhgis.com/tools`），`/` 为 `--faint` 分隔，当前站名用 `--text`、字重 600 不加链接；旧 logo 图与站名 brand 行去掉（首页大标题自身已带 logo）
-- 右：本站分区文字链接（13px、`--dim`，hover 变 `--text`，当前分区 `data-active` + `aria-current` 变遥感橙）：**RSS 订阅 / 每周速递 / 全站统计 / 关于本站**，最右侧统一放 **更多 ▾**（2026-12-26 新增，与主站「更多」同语言：hover / 键盘聚焦 / 点击三种方式展开，点击外部或 Esc 收起；下拉为 `--bg` 实底 + `--line2` 描边 + 10px 圆角 + 深投影，项含 14px faint 图标：浩瀚地学 / 文章 / 工具 —— 分隔线 —— GeoSciPlot 兄弟站；触屏点击由内联脚本切 `data-open`）；14px 前置图标不带
-- ≤640px：左侧只留当前站名「MacroBiodiv」，右侧 30px 方形汉堡（`details/summary`，hover/open 橙描边）；下拉面板 `--bg` 实底 + `--line` 描边 + 12px 圆角，列出四个分区 → 分隔线 → 「浩瀚地学 / 文章 / 工具 / GeoSciPlot」（与桌面「更多」同一组外链，GeoSciPlot 站对应换为 MacroBiodiv）
+- 右：本站分区文字链接（13px、`--dim`，hover 变 `--text`，当前分区 `data-active` + `aria-current` 变遥感橙）：**RSS 订阅 / 每周速递 / 全站统计 / 关于本站**，最右侧统一放 **更多 ▾**（2026-12-26 新增，与主站「更多」同语言：hover / 键盘聚焦 / 点击三种方式展开，点击外部或 Esc 收起；下拉为 `--bg` 实底 + `--line2` 描边 + 10px 圆角 + 深投影，项含 14px faint 图标，固定三项：**浩瀚地学 / 文章 / 工具**（与主站「更多」同款图标语言，不含兄弟站入口）；触屏点击由内联脚本切 `data-open`）；14px 前置图标不带
+- ≤640px：左侧只留当前站名「MacroBiodiv」，右侧 30px 方形汉堡（`details/summary`，hover/open 橙描边）；下拉面板 `--bg` 实底 + `--line` 描边 + 12px 圆角，列出四个分区 → 分隔线 → 「浩瀚地学 / 文章 / 工具」（与桌面「更多」同一组外链；GeoSciPlot 站同步为同三项）
 - 历史：2026-10 曾是 sticky 毛玻璃 + logo 站名 + 带图标导航 + 更多▾；2026-12-26 工具风统一收口为上述面包屑细栏
 
 ## 3. 页面设计
