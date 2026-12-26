@@ -81,7 +81,7 @@
     root.setAttribute("data-theme", t);
     // 移动端地址条配色同步页面主题（meta 已固定深色为默认）
     var m = document.getElementById("themeColorMeta");
-    if (m) m.setAttribute("content", t === "light" ? "#ffffff" : "#0d1117");
+    if (m) m.setAttribute("content", t === "light" ? "#f6f3ec" : "#07080a");
     try { localStorage.setItem("mbd-theme", t); } catch (e) {}
   });
   /* 移动端汉堡菜单（details/summary 展开式）：点击页面其他区域自动收起 */

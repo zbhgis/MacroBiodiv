@@ -248,7 +248,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
     feed_href = (base + "/atom.xml") if base else f"{up}atom.xml"
     wk_feed_href = (base + "/weekly.xml") if base else f"{up}weekly.xml"
     head_extra = "\n".join([
-        '<meta name="theme-color" content="#0d1117" id="themeColorMeta">',
+        '<meta name="theme-color" content="#07080a" id="themeColorMeta">',
         f'<link rel="apple-touch-icon" href="{up}assets/favicon.png?v={asset_ver("favicon.png")}">',
         f'<link rel="alternate" type="application/atom+xml" '
         f'title="{esc(cfg["title"])} · 文献更新" href="{esc(feed_href)}">',
@@ -278,30 +278,26 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
     ico_geosci = ('<svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>')
     nav = f"""<header class="mnav">
 <nav class="mnav-in">
-<a class="mnav-brand" href="/"><img src="{up}assets/favicon.png?v={asset_ver('favicon.png')}" alt="" width="26" height="26">{esc(cfg['title'])}</a>
+<div class="mnav-crumbs">
+<span class="mnav-pre"><a href="https://www.zbhgis.com/" rel="noopener" target="_blank">浩瀚地学</a><span class="mnav-sep" aria-hidden="true">/</span><a href="https://www.zbhgis.com/tools" rel="noopener" target="_blank">工具箱</a><span class="mnav-sep" aria-hidden="true">/</span></span>
+<a class="mnav-brand" href="/">{esc(cfg['title'])}</a>
+</div>
 <ul class="mnav-links">
-<li><a class="mnav-link" data-active="{str(is_rss).lower()}" href="/rss/"{cur_r}>{ico_rss}RSS 订阅</a></li>
-<li><a class="mnav-link" data-active="{str(is_weekly).lower()}" href="/weekly/"{cur_w}>{ico_send}每周速递</a></li>
-<li><a class="mnav-link" data-active="{str(is_stats).lower()}" href="/statistics/"{cur_s}>{ico_chart}全站统计</a></li>
-<li><a class="mnav-link" data-active="{str(is_about).lower()}" href="/about/"{cur_a}>{ico_info}关于本站</a></li>
-<li class="mnav-more"><button type="button" class="mnav-link mnav-more-trigger" aria-haspopup="true" title="工具">工具<svg class="mnav-more-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-<ul class="mnav-dd">
-<li><a href="https://www.zbhgis.com/tools" rel="noopener" target="_blank">{ico_tools}工具箱</a></li>
-<li><a href="https://geosciplot.zbhgis.com" rel="noopener" target="_blank">{ico_geosci}GeoSciPlot</a></li>
-<li><a href="https://macrobiodiv.zbhgis.com" rel="noopener" target="_blank">{ico_mb}MacroBiodiv</a></li>
-</ul></li>
+<li><a class="mnav-link" data-active="{str(is_rss).lower()}" href="/rss/"{cur_r}>RSS 订阅</a></li>
+<li><a class="mnav-link" data-active="{str(is_weekly).lower()}" href="/weekly/"{cur_w}>每周速递</a></li>
+<li><a class="mnav-link" data-active="{str(is_stats).lower()}" href="/statistics/"{cur_s}>全站统计</a></li>
+<li><a class="mnav-link" data-active="{str(is_about).lower()}" href="/about/"{cur_a}>关于本站</a></li>
 </ul>
 <details class="mnav-m">
 <summary class="mnav-icon" title="菜单" aria-label="打开菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
 <ul class="mnav-dd">
-<li><a href="/rss/"{cur_r}>{ico_rss}RSS 订阅</a></li>
-<li><a href="/weekly/"{cur_w}>{ico_send}每周速递</a></li>
-<li><a href="/statistics/"{cur_s}>{ico_chart}全站统计</a></li>
-<li><a href="/about/"{cur_a}>{ico_info}关于本站</a></li>
+<li><a href="/rss/"{cur_r}>RSS 订阅</a></li>
+<li><a href="/weekly/"{cur_w}>每周速递</a></li>
+<li><a href="/statistics/"{cur_s}>全站统计</a></li>
+<li><a href="/about/"{cur_a}>关于本站</a></li>
 <li class="mnav-dd-sep"></li>
-<li><a href="https://www.zbhgis.com/tools" rel="noopener" target="_blank">{ico_tools}工具箱</a></li>
-<li><a href="https://geosciplot.zbhgis.com" rel="noopener" target="_blank">{ico_geosci}GeoSciPlot</a></li>
-<li><a href="https://macrobiodiv.zbhgis.com" rel="noopener" target="_blank">{ico_mb}MacroBiodiv</a></li>
+<li><a href="https://www.zbhgis.com/tools" rel="noopener" target="_blank">工具箱</a></li>
+<li><a href="https://www.zbhgis.com/" rel="noopener" target="_blank">浩瀚地学</a></li>
 </ul>
 </details>
 </nav>
@@ -598,6 +594,7 @@ def build_index(cfg: dict, items: list) -> str:
                 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
                 '<path d="M6 3l5 5-5 5"/></svg>')
     body = f"""<header class="site">
+  <p class="kicker">TOOLS · MACROBIODIV</p>
   <h1 class="home-title"><img class="logo" src="assets/logo-sm.png?v={asset_ver('logo-sm.png')}" alt="MacroBiodiv logo">{esc(cfg['title'])}</h1>
   <a class="gh-note" href="https://github.com/{esc(cfg.get('owner') or 'OWNER')}/{esc(cfg['repo'])}" rel="noopener" target="_blank" title="在 GitHub 查看数据与索引">{ghsvg}<span>文献数据存储于 <b>GitHub</b>，访问需具备 <b>GitHub</b> 访问能力（点此查看仓库）</span></a>
   <p class="lede">{esc(cfg['lede'])}</p>

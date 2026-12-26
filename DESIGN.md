@@ -23,102 +23,64 @@ fetch_doi.py ──► llm.py ──► admin.py ──► build_site.py ──�
 
 ### 2.1 色彩 token（明暗双主题，见 style.css `:root`）
 
+> 2026-12-26「工具风统一」：全站视觉收口到主站工具页（mystation `frontend/public/tools/assets/tool.css`）的深暖橙设计语言——近黑墨底、暖白字、遥感橙单一强调色；旧 GitHub 蓝（#0d1117 / #58a6ff）已全部退役。GeoSciPlot 同步。
+
 | token | 暗色 | 亮色 | 用途 |
 |---|---|---|---|
-| `--bg` / `--card` | #0d1117 / #161b22 | #fff / #f6f8fa | 背景 / 卡片 |
-| `--text` / `--dim` / `--faint` | #e6edf3 / #8b949e / #6e7681 | #1f2328 / #59636e / #818b98 | 正文三级 |
-| `--line` / `--line2` | #1c2129 / #30363d | #e8ebef / #d0d7de | 发丝线 / 控件描边 |
-| `--hairline-strong` | #2d333b | #d0d7de | rail 描边（主站同源，比 --line2 柔一档） |
-| `--scrollbar-thumb` / `-hover` | #2d333b / #484f58 | #d0d7de / #a1a8b2 | 自定义滚动条（主站同源细窄条，见 2.2） |
-| `--accent` | #58a6ff | #0969da | 强调（徽章、链接、按压态） |
+| `--bg` | #07080a | #f6f3ec | 页面底色（顶部叠一层 `--glow` 遥感橙柔光，`no-repeat` 防长页拼缝） |
+| `--card` / `--card2` | rgba(255,255,255,.035) / .065 | #fffdf8 / #f1ece2 | 卡片底 / 次级底（控件、下拉、占位） |
+| `--text` / `--dim` / `--faint` | #f4f1e9 / 暖白 56% / 34% | #1b1916 / #5d574e / #8a8276 | 正文三级 |
+| `--line` / `--line2` | 白 10% / 20% | #e5dfd3 / #d0c8b8 | 发丝线 / 控件描边 |
+| `--accent`（同 `--red`） | #df5235 | #c9482e | **遥感橙**：链接、选中态、强调、主按钮 |
+| `--accent-soft` | rgba(223,82,53,.12) | rgba(201,72,46,.10) | 橙淡底（hover / active 背景） |
+| `--glow` | rgba(223,82,53,.10) | rgba(201,72,46,.07) | 页顶柔光 |
+| `--ph-bg` / `--fab-bg` | 白 4% / rgba(13,14,17,.78) | #ece6db / rgba(255,253,248,.88) | 封面占位 / 悬浮按钮底 |
+| `--sans` / `--mono` | `'Helvetica Neue',Arial,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif` / `'IBM Plex Mono','SFMono-Regular',Consolas,'Courier New',monospace` | 同左 | 正文与外链字体 / 等宽数据字段（`--mono` 替换了旧的 ui-monospace 栈） |
 
-- 暗色为默认主题；手动切换记 `localStorage("mbd-theme")`
-- 绿 #3fb950 只用于「生命」意象（logo 新芽）与成功态，不做大面积
+- 暗色为默认主题；手动切换记 `localStorage("mbd-theme")`；`<meta name="theme-color">` 随主题更新为 `#07080a` / `#f6f3ec`（papers.js `themeColorMeta`）
+- 橙色实底控件（选中 chips / 排序段 / 分页当前页）文字统一 `var(--bg)` 深色字，保证对比度
+- 统计页与渲染色板（`stats.js` `PAL`）统一暖色：`#df5235 / #6fa98a / #a48ac2 / #e0a458 / #c98a9b / #7f9aa8`（亮色 `#c9482e / #3b7d5c / #7553a0 / #a8661f / #9a4c61 / #426b7d`）
+- 绿不再作为强调色使用；详情页「渲染颜色」圆点里的蓝/绿/紫/橘是给文章正文配色用的功能色，不在此列
 
 ### 2.2 字体与布局
 
-- 正文：`ui-sans-serif / PingFang SC / Microsoft YaHei`；数据字段：`ui-monospace`
-- **字号体系**（2026-10 新增，4 档变量 + h2，全部 font-size 只允许用变量，禁止散落 px）：
-  `--fs-xs:13px`（辅助小字：角标/徽章/页脚）· `--fs-sm:14px`（控件：按钮/输入框/chips）·
-  `--fs-md:15px`（正文次级：列表/元信息）· `--fs-base:17px`（正文基准 body）·
-  `--fs-h2:22px`（页面级标题）；**放大档** `html[data-fs=lg]` 只覆盖变量（14.5/16/17/19/24），
+- 正文 `var(--sans)`，数据字段 `var(--mono)`；全局 `html{background:var(--bg);scrollbar-gutter:stable}`，body 背景为 `radial-gradient(ellipse 1100px 460px at 50% 0, var(--glow), transparent 72%) no-repeat, var(--bg)`（**必须 no-repeat**：默认 repeat 会在长页约 540px 处出现横向拼缝，2026-12-26 修复）
+- **字号体系**（全部 font-size 走变量，禁止散落 px）：
+  `--fs-xs:11.5px`（辅助小字：角标/徽章/页脚）· `--fs-sm:13px`（控件：按钮/输入框/chips）·
+  `--fs-md:14px`（正文次级：列表/元信息）· `--fs-base:15px`（正文基准 body）·
+  `--fs-h2:22px`（页面级标题）；**放大档** `html[data-fs=lg]` 只覆盖变量（13/14.5/16/17/24），
   布局零改动。**菜单栏 .mnav 与大标题 clamp 为固定框架，保持 px 不参与调节**；
-  FAB「A」按钮切换（标准/放大两档），偏好存 localStorage `mbd-fs`，head 内联脚本
-  渲染前置位防闪烁；原 10–12.5px 的 mono 微字号就近并入 xs 档（视觉整体 +2px 左右）。
-  **display 级标题行高**：`.home-title` / `.spage-title` 均 `line-height:1.08`（GSP 同源；
-  2026-10-07 修复 .spage-title 漏带行高导致的跨站标题盒高差 18.6px —— GSP 有全局
-  `h1{line-height:1.08}`，本站该规则当年因特异度事故收进 .home-title 时漏了它）
-- **形状分层（2026-10 与 GeoSciPlot 全面对齐）**：①「控件」一律胶囊
-  `border-radius:999px` + `--fs-sm`——搜索框（连体壳：外壳 999px、内部按钮只圆右半
-  `0 999px 999px 0` + `border-left` 内分隔 + `:focus-within` 整框亮 accent）、
-  chips、日期输入、select、普通按钮（筛选/重置/上一页/下一页/页码/返回/复制）、
-  排序胶囊组（外壳 `--card` 底，选中项 **accent 实底**，实底只给真单选组）、
-  搜索页大输入框、统计页小 tab；卡片徽章（类型/期刊/周报 tag）也统一 mini 胶囊。
-  ②「容器」保留小圆角：卡片/缩略图/下拉面板/虚线框 6px，大图/统计卡 8px。
-  两层圆角必须分开，全胶囊会让卡片失去边界感。控件行 `align-items:center`
-  （baseline 会让高矮不一的胶囊错位）；**表单控件不继承 body 字体**，每个
-  button/input/select 都显式写等宽栈 + 字号，漏写就掉回浏览器默认字体
-- 首页容器 1180px；**桌面端右内边距 74px** 给右侧悬浮队列让位（≤640px 队列转横排）
-- **滚动条（2026-10-05 移植主站同源）**：`html{scrollbar-gutter:stable}`；Firefox 走
-  `@supports not selector(::-webkit-scrollbar)` 内的 `scrollbar-width:thin` + color
-  （Chromium 里标准属性会让 ::-webkit-scrollbar 自定义被原生渲染完全忽略——必须隔离）；
-  WebKit 全局 10px、track 透明、thumb 透明边 3px + background-clip 内缩成 4px 视觉细条
-  （命中区仍 10px 好拖）、hover 加深、corner 透明
-- 断点：1100px（首页瀑布流卡片 4→3 列）、760px（3→2 列）、640px（队列横排）
-- **次级路由版式统一（2026-10-14，以全站统计为基准）**：搜索 / 统计 / RSS 订阅 /
-  每周速递列表 / 关于本站五页同为「`header.site`（`kicker` 小标 `MACROBIODIV · XX` +
-  `.spage-title` 大标题，搜索/统计/周报列表另有 `.lede` 引语（**不限宽**——原
-  `max-width:52ch` 与全宽版式矛盾已废，2026-10-15）+ 全宽 `.wrap` 内容」——
-  kicker / 标题 / 内容三层左缘同线（构建期浏览器实测 left 一致），内容宽度一律
-  `.wrap`（1180px），不再有 760px 居中/左对齐窄栏（周报列表旧 `wk-col`、关于旧
-  窄栏 `.about-wrap` 已废）。每周速递**文章页**例外：三栏阅读版式自带容器（bare）
+  FAB「A」按钮切换（标准/放大两档），偏好存 localStorage `mbd-fs`，head 内联脚本渲染前置位防闪烁
+- **形状分层（2026-12-26 工具风）**：①「控件」统一 **9px 圆角矩形**（按钮/输入框/select/日期/搜索壳），高 38px、`--fs-sm`——取代旧的胶囊体系；②「容器」**14px 圆角**（工具条筛选卡、文献卡片、统计卡、下拉面板）；徽章为 10.5px 小圆角标签。控件行 `align-items:center`；表单控件不继承 body 字体，每个 button/input/select 显式写 `var(--mono)` 或 `var(--sans)` + 字号
+- **容器 920px 居中**（对齐主站工具页 `.t-wrap`，2026-12-26 由 1180px 收窄）；页面左右 padding 24px；**桌面端右内边距 74px** 给右侧悬浮队列让位（641–1040px 生效；≤640px 队列转横排贴底）
+- 滚动条（同主站）：`html{scrollbar-gutter:stable}`；Firefox 走 `@supports not selector(::-webkit-scrollbar)` 隔离的 `scrollbar-width:thin`；WebKit 10px track 透明、thumb 透明边 3px 内缩成 4px 细条
+- 断点：1040px 起内容区右侧留出 74px 队列位；首页瀑布流 3 列（>760px）→ 2 列（≤760px）→ 1 列（≤430px），列距 18px / 12px
+- **次级路由版式**：搜索 / 统计 / RSS 订阅 / 每周速递列表 / 关于本站与首页同一套 `header.site`（kicker `MACROBIODIV · XX` + `.spage-title` clamp(26,4.4vw,38) + `.lede` 15px）和同一 920px `.wrap`；每周速递**文章页**仍是独立三栏阅读版式（左文章导航 + 760 正文 + 右 TOC，顶栏 920 居中），未改骨架
 
 ### 2.3 右侧悬浮按钮队列
 
-42px 正圆 · `--card` 实底 · 描边 `--hairline-strong`（#2d333b/#d0d7de，比 `--line2`
-柔一档的主站同源值，2026-10-05 起 rail 专用）· hover 变 accent 并 scale(1.06)。
-**明暗主题图标 = 主站 24px 同款 SVG**（stroke 1.7：太阳 circle r3.6 + 八向光线 /
-月牙单径），此前 16px/1.6 自绘版已换掉；图标随主题切换（暗显太阳=点去亮色）。
-顺序固定：全站搜索 / 返回 Home / GitHub / 明暗主题 / **字号 A**（标准/放大两档，
-`html[data-fs=lg]` 覆盖字号变量，偏好存 `mbd-fs`）/ 回到顶部（与主站 rail 同款同序；
-2026-10 应用户要求移除最初顶部的「返回主站」跨站回链 —— 主站入口改由菜单栏「更多▾」承担）
-（历史：早期曾因「子站内容单一」回退过顶部导航栏，只留 rail；2026-10 应用户要求重新
-引入顶部菜单栏（见 2.4），两者共存分工 —— 菜单栏管全站导航与预留入口，rail 管工具动作。）
+**38×38 圆角 10px 方形按钮**（2026-12-26 由 42px 正圆改方角，与工具页按钮同语言）· `--fab-bg` 半透明底 + `--line` 描边 · hover 变橙描边 + 橙字。
+明暗主题图标 = 主站 24px 同款 SVG（太阳 / 月牙），随主题切换。
+顺序固定：全站搜索 / 返回 Home / GitHub / 明暗主题 / 字号 A / 回到顶部。
+≤640px：队列改为底部居中横排（`.fab` 贴底），页面底部留出安全间距；打开移动菜单/弹层时不遮挡主要内容。
 
-### 2.4 顶部菜单栏（`.mnav`，2026-10 新增）
+### 2.4 顶部菜单栏（`.mnav`，2026-12-26 改为面包屑顶栏）
 
-移植主站 zbhgis.com 的 header，同源数值：**sticky 吸顶**（z-50）· 发丝底边（`--line`）·
-90% 不透明底 `--header-bg` + `backdrop-filter: blur(12px)` 毛玻璃；内栏 1080px 居中、高 56px。
+**非吸顶**细栏（对齐主站工具页 `.t-nav`）：`position:static`，无毛玻璃、无底边；内栏 `max-width:920px`，`padding:20px 24px 0`，高约 36px，13px 字号；`html` 滚动时自然滚走，把首屏高度让给内容。
 
-- 左：站点名 brand（**26px 圆形 logo 图（favicon 同源）+ 站名**，17px semibold，间距 10px、
-  图带 `--line` 细描边 —— zbhgis.com 头像 + 站名的同款规格，hover 变 accent）
-- 右：导航组 `.mnav-links`（**与主站 v3-nav 同源**：15px、`6px 10px` 内边距、前置 **14px
-  stroke 图标**、hover 变 text 且下划线 scaleX 0→1、`data-active=true` → accent 常亮）。
-  现有项（2026-10-22 调序：RSS 提到最前）：**RSS 订阅（rss 圈 → `/rss/`，按 `path`
-  构建期标 `data-active` + aria-current）/ 每周速递（纸飞机 → `/weekly/`，同款
-  active 检测）/ 全站统计（柱状图 → `/statistics/`，同款 active 检测）/ 关于本站
-  （info 圈 → `/about/`，同款 active 检测）/ 更多▾**。
-  「更多」= 主站 v3-more 同款：触发钮为 button（text + 11px caret），hover 或
-  focus-visible 展开 `.mnav-dd`（display 直切无动画、caret 旋转 180°；面板 `--bg` 实底 +
-  描边 + 主站同款投影 `0 10px 28px rgba(0,0,0,.16)`，项 14px / `8px 11px` / 15px faint
-  图标：zbhgis 地球 · GeoSciPlot 图片样式（方框+圆点+山形，与主站「更多」菜单同款 SVG），
-  target=_blank）
-- ≤640px：桌面菜单隐藏，转主站同款 **details/summary 原生汉堡**（30px 方形 `.mnav-icon`，
-  hover/open 变 accent + accent-soft 底；面板复用 `.mnav-dd`，含四项 + 分隔线 + 两外链，
-  各项同样按 `path` 标 active + aria-current）
-  （历史：最初中间为「首页 / 全站搜索」+ 右一枚占位 icon 按钮；2026-10 改右侧三项导航组，
-  随后整栏与主站 zbhgis.com 精确对齐并加图标）
-- 新增 token：`--header-bg`（暗 `#0d1117e6` / 亮 `#ffffffe6`）、`--accent-soft`
-  （暗 `#58a6ff1a` / 亮 `#0969da1a`）
-- 窄屏（≤640px）：内栏 padding 收 16px，桌面菜单转 details 汉堡（见上）
+- 左：**面包屑** `浩瀚地学 / 工具箱 / MacroBiodiv`——前两段是外链（`https://www.zbhgis.com/`、`https://www.zbhgis.com/tools`），`/` 为 `--faint` 分隔，当前站名用 `--text`、字重 600 不加链接；旧 logo 图与站名 brand 行去掉（首页大标题自身已带 logo）
+- 右：本站分区文字链接（13px、`--dim`，hover 变 `--text`，当前分区 `data-active` + `aria-current` 变遥感橙）：**RSS 订阅 / 每周速递 / 全站统计 / 关于本站**；不再有「更多▾」下拉和 14px 前置图标
+- ≤640px：左侧只留当前站名「MacroBiodiv」，右侧 30px 方形汉堡（`details/summary`，hover/open 橙描边）；下拉面板 `--bg` 实底 + `--line` 描边 + 12px 圆角，列出四个分区 → 分隔线 → 「工具箱」「浩瀚地学」两条外链
+- 历史：2026-10 曾是 sticky 毛玻璃 + logo 站名 + 带图标导航 + 更多▾；2026-12-26 工具风统一收口为上述面包屑细栏
 
 ## 3. 页面设计
 
 ### 3.1 首页 `/`
 
 - Header：logo + 大标题 → gh-note（「文献数据存储于 GitHub，访问需具备 GitHub 访问能力
-  （点此查看仓库）」，整条为指向仓库的链接）→ lede（2026-10 移除其后原 meta-row 统计行
-  「N 篇 · 标签 · 期刊 · 年份 · 点击卡片查看详情」，GSP 同步删除——与筛选区/分页条信息重复）
+  （点此查看仓库）」，整条为指向仓库的链接；2026-12-26 起为安静的小圆角胶囊，不再是蓝色告示框）→ lede（2026-10 移除其后原 meta-row 统计行
+  「N 篇 · 标签 · 期刊 · 年份 · 点击卡片查看详情」，GSP 同步删除——与筛选区/分页条信息重复），页头前有 `kicker` 小标 `TOOLS · MACROBIODIV`（11px mono，与主站工具页一致）
+- **筛选区（2026-12-26 工具风）**：工具条与筛选项合成**一张 14px 圆角卡**（搜索壳 + 每页 + 筛选▾ + 重置筛选项在顶行；搜索/下拉/日期高 38px、9px 圆角；chips 改药丸，选中为橙描边 + 淡橙底、橙字）；
 - 筛选维度四行：**标签 / 期刊 / 类型 chips（多选模型）** + **时间区间**（时间 = online 发表
   日期）+ 排序（发表 新→旧【默认】、旧→新、**随机**——2026-10 由「被引 多→少」改来：
   站点不再携带被引数；**随机键 = hash(文献id + 会话种子)**，种子存 sessionStorage
@@ -169,8 +131,8 @@ fetch_doi.py ──► llm.py ──► admin.py ──► build_site.py ──�
   无封面条目必 404 一次才落到占位块——静态首屏本有 `elif cov:` 守卫不受影响）；
   说明区 `.c-cap` = 徽章行（文章类型 + 期刊）+ 主标题（**中文优先**，悬停显示另一语言
   原题，3 行截断）
-- 瀑布流 **CSS multi-columns**：4 列、列距 18px，≤1100px 3 列、≤760px 2 列（列距 12px）；
-  `break-inside:avoid` 防卡片跨列截断；hover 仅边框变 accent（无阴影，克制工程感）；
+- 瀑布流 **CSS multi-columns**：**3 列**、列距 18px；≤760px 2 列（列距 12px）、≤430px 1 列（2026-12-26 随 920px 容器由 4 列收为 3 列，保持与旧卡宽一致）；
+  `break-inside:avoid` 防卡片跨列截断；卡片 14px 圆角、描边 `--line`；hover 仅边框变橙（2026-12-26 起；此前蓝，无阴影）；
   **首屏 30 张由 Python 静态输出**（爬虫/AI 引擎友好），翻页与筛选由 JS 重渲染，两者输出必须完全一致（构建期 `sort_items` 与 JS `cmp` 同序；封面字段 `cv` 构建期写死带 `?v=`，静态与 JS 渲染同源）
 - 分页 20/30/50；页码窗口随视口收窄；**页码窗口规则三处统一**（2026-10-11）：首页/搜索
   （papers.js `paintNums`）、周报列表（静态只渲染第 1 页窗口 + `paintWkNums` 切页重建，
@@ -483,7 +445,7 @@ fetch_doi.py ──► llm.py ──► admin.py ──► build_site.py ──�
   `wk-content` 正文 → `wk-prevnext` 上一篇/下一篇双栏卡 + 虚线空位）；右 `wk-toc` 180px
   「此页内容」（<1280px 隐藏、`wk-toc-link` data-lv 层级缩进 + 导轨竖线、静态锚点无 scrollspy）
 - **正文排版 `wk-content`**（blog-content 同源）：`h2.md-h1` 24px border-b、`h3.md-h2` 20px、
-  p 16px/1.75、`strong #85a4ff`（主站同源硬编码）、img 圆角+描边、blockquote 左线斜体
+  p 16px/1.75、`strong var(--text)`（2026-12-26 由硬编码 `#85a4ff` 改回正文色）、img 圆角+描边、blockquote 左线斜体
 - CSS `wk-*` 全部移植自 `mystation/frontend/app/globals.css` 的 v3-*/blog-content，token 换名：
   `--text-primary→--text`、`--text-secondary/muted→--dim`、`--text-faint→--faint`、
   `--hairline→--line`、`--hairline-strong/--border→--line2`、`accent-soft-fade→transparent`
@@ -857,6 +819,7 @@ build_site.py：整体拷到 site/assets/covers/（镜像式，删除不残留�
 | 文章图片外链直显 + 前端多源降级（2026-10 定） | 几千张规模：入库/本地化会把仓库或部署包撑到 GB 级；外链零存储负担，可靠性靠 cdn → fastly → gcore → raw 逐源自动切换 |
 | 菜单栏 active 构建期静态判定 | `path` 在生成时已知，无需 JS 参与；静态首屏与 JS 渲染天然一致 |
 | 菜单栏右端只放一枚占位按钮 | 用户要求预留（功能未定）；样式取主站 `.v3-nav-icon` 语言，之后挂功能只动 `page_shell` 一处 |
+| 视觉统一为工具风（2026-12-26） | 主站、文章站与各工具页共用同一套深暖橙语言（近黑底 / 暖白字 / 遥感橙 / IBM Plex Mono / 920 窄栏 / 面包屑细顶栏 / 9px 直角控件 + 14px 圆角卡）；两个子站（MacroBiodiv、GeoSciPlot）一次性对齐，样式真源仍是各自 `assets_src/style.css`，覆盖块集中在文件末尾「工具风统一」一节，便于日后对照主站 `tool.css` 维护 |
 | 详情页中文标题/摘要优先 | 站点受众为中文读者；英文原题保留（副行/折叠/悬停）保证溯源 |
 | 不抓出版社页面 | Cloudflare 反爬不可靠；代价是出版社精确栏目名需手动补（关键词已改由 OpenAlex 词表自动采集） |
 | 去掉 titles.csv | 条目少结构稳，papers.json 单源比双写可靠 |

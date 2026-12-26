@@ -157,8 +157,8 @@ DNS 子域 A 记录 → acme.sh 签证书 → 挂载 `deploy/nginx-macrobiodiv.c
 
 ## 站点功能补充说明
 
-- **顶部菜单栏**：与主站 zbhgis.com 同源的吸顶毛玻璃导航——「每周速递 / 全站统计 /
-  关于本站 / 更多▾」，窄屏自动转汉堡菜单
+- **顶部菜单栏**：与主站工具页同源的面包屑细栏（非吸顶）——左「浩瀚地学 / 工具箱 /
+  MacroBiodiv」，右「RSS 订阅 / 每周速递 / 全站统计 / 关于本站」，窄屏自动转汉堡菜单
 - **每周速递列表翻页**：每页最多 3 个月（页码条切换、月份 chip 跳转、`#pN` 记位）；
   文章图片 jsdelivr 外链直显 + 前端多源自动降级（cdn → fastly → gcore → GitHub 源站）
 - **筛选与排序 URL 分享**：`/?tag=海冰|冻土&journal=Nature|Science&sort=rand`

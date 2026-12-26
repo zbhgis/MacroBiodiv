@@ -52,7 +52,7 @@ const STYLES = `
 [data-lbx] .lbx-img.lbx-loaded{opacity:1}
 [data-lbx].lbx-anim .lbx-img{transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .2s ease}
 [data-lbx] .lbx-spinner{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;
-  border:2.5px solid rgba(255,255,255,.18);border-top-color:var(--lbx-accent,#58a6ff);
+  border:2.5px solid rgba(255,255,255,.18);border-top-color:var(--lbx-accent,#df5235);
   border-radius:50%;animation:lbx-spin .8s linear infinite;display:none}
 [data-lbx] .lbx-spinner.lbx-on{display:block}
 @keyframes lbx-spin{to{transform:rotate(360deg)}}
