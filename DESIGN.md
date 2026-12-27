@@ -73,6 +73,19 @@ fetch_doi.py ──► llm.py ──► admin.py ──► build_site.py ──�
 - ≤640px：左侧只留当前站名「MacroBiodiv」，右侧 30px 方形汉堡（`details/summary`，hover/open 橙描边）；下拉面板 `--bg` 实底 + `--line` 描边 + 12px 圆角，列出四个分区 → 分隔线 → 「浩瀚地学 / 文章 / 工具」（与桌面「更多」同一组外链；GeoSciPlot 站同步为同三项）
 - 历史：2026-10 曾是 sticky 毛玻璃 + logo 站名 + 带图标导航 + 更多▾；2026-12-26 工具风统一收口为上述面包屑细栏
 
+### 2.5 设计与动效层（2026-12-27 新增）
+
+全站动效由独立的 `assets_src/motion.js` 承载（`page_shell` 在 `papers.js` 之后 `defer` 引入），CSS 追加在 `style.css` 末尾「子站设计与动效层」段，不改动既有布局与 DOM 结构：
+
+- **滚动进度线**：顶部 2px 遥感橙进度条（`--fx-p` / `--fx-v`），滚动时更新；越过页头后给 `header.site` 加 `fx-scrolled` 投影
+- **页头视觉**：发丝网格叠加 + 指针柔光（`--fx-mx` / `--fx-my`）+ 巨型描边字标 `MACROBIODIV` 水印；kicker 小圆点呼吸橙、标题 logo 轻浮、页头元素入场
+- **期刊索引走马灯**：仅首页，在页头与筛选卡之间输出 `.fx-ticker`（`build_site.py` 的 `fx_ticker` 取 `journal_counter.most_common(8)` 两组合一，`aria-hidden` 无缝滚动，右缘渐隐）
+- **滚动揭示**：`.toolbar` / `.wk-quicknav` / `.wk-group` / `.wk-line` / `.st-tile` / `.st-card` / `.st-filter` / `.rscp > .rscp-sec` / `.about-wrap > *` / `.pbody .sec` / `.pbody .a-end` / `.pbody .pager` / `.wk-main article > *:not(.wk-h1)` / `.pgbar` / `footer.site` 进入视口后加 `.fx-in`；首页卡片按 `--fx-i` 交错进场
+- **卡片与控件 hover**：文献卡抬升、封面 1.045 轻推、标题转橙；统计/周报卡、FAB、返回顶部微动效；文献详情标题入场与封面轻推
+- **页脚水印**：页脚追加巨型描边 `MACROBIODIV` 水印
+- **无障碍**：`prefers-reduced-motion: reduce` 时进度线不渲染、全部动画/过渡/揭示关闭（早退并直接显示内容）
+- 维护：`motion.js` 为纯原生 JS、零依赖；`scripts/build_site.py` 增 `fx_ticker` 与 `motion.js` 引入，修改后重跑构建即可
+
 ## 3. 页面设计
 
 ### 3.1 首页 `/`

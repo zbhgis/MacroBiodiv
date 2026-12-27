@@ -362,6 +362,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 {inner}
 {"".join(f'<script src="{up}assets/{a}?v={asset_ver(a)}"></script>' for a in (extra_assets or []))}
 <script src="{up}assets/papers.js?v={asset_ver('papers.js')}"></script>
+<script src="{up}assets/motion.js?v={asset_ver('motion.js')}"></script>
 <!-- 图片灯箱（同源移植 GeoSciPlot，样式随模块注入）：仅详情页/周报文章页引入
      image-lightbox.js，其余页面 window.ImageLightbox 未定义，此行 if 守卫安全跳过。
      挂 body 统一接管：链接内图（首页/搜索卡片封面）默认不劫持维持跳转，
@@ -567,6 +568,20 @@ b.setAttribute("aria-pressed",String(b.getAttribute("data-sort")===v))})
 }catch(e){}})();</script>"""
 
 
+def fx_ticker(pairs: list[tuple[str, int]]) -> str:
+    """首页期刊索引走马灯（装饰层）：取当前收录最多的一批期刊，重复两组无缝滚动。
+    标记整体 aria-hidden，不进可索引正文；无数据时不输出。"""
+    if not pairs:
+        return ""
+    cells = "".join(
+        f'<span class="fx-ticker-item">{esc(n)}<i>{c}</i></span>'
+        f'<span class="fx-ticker-dot" aria-hidden="true"></span>'
+        for n, c in pairs)
+    group = f'<span class="fx-ticker-group">{cells}</span>'
+    return (f'<div class="fx-ticker" aria-hidden="true"><span class="fx-ticker-head">INDEX / 期刊索引</span>'
+            f'<div class="fx-ticker-view"><div class="fx-ticker-track">{group}{group}</div></div></div>\n')
+
+
 def build_index(cfg: dict, items: list) -> str:
     # site_url 提前计算：RSS 弹窗里的绝对 feed URL 也要用（尾处 JSON-LD 同源）
     base = (cfg.get("site_url") or "").rstrip("/")
@@ -604,6 +619,7 @@ def build_index(cfg: dict, items: list) -> str:
   <p class="lede">{esc(cfg['lede'])}</p>
 </header>
 
+{fx_ticker(journal_counter.most_common(8))}
 <div class="toolbar">
   <span class="searchbox"><svg class="sic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg><input id="q" class="search" type="search" placeholder="搜索 标题 / 作者 / DOI / 期刊 / 关键词…" autocomplete="off"><button id="qBtn" type="button" title="搜索" aria-label="搜索">搜索</button></span>
   <select id="perpage" aria-label="每页数量">
