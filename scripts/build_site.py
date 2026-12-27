@@ -94,13 +94,20 @@ DEFAULT_CFG = {
     "server": {"host": "", "webroot": "/var/www/macrobiodiv"},
 }
 
-# 作者实体：与主站 /about 的 Person 共用同一 URL 与 sameAs，把子域内容归因到
+# 作者实体：与主站 /about 的 Person 共用同一 @id、URL 与 sameAs，把子域内容归因到
 # 同一作者（E-E-A-T / GEO）。站点是品牌，publisher 仍用 Organization。
 AUTHOR_LD = {
     "@type": "Person",
-    "name": "zbhgis 浩瀚地学",
+    "@id": "https://www.zbhgis.com/about#person",
+    "name": "浩瀚地学",
+    "alternateName": "zbhgis 浩瀚地学",
     "url": "https://www.zbhgis.com/about",
     "image": "https://www.zbhgis.com/avatar.jpg",
+    "knowsAbout": [
+        "遥感", "GIS", "Python", "Java", "Agent", "地学", "ENVI", "SNAP", "Sentinel",
+        "Landsat", "ArcGIS", "Arcpy", "GEE", "MaxEnt", "生物多样性", "地理数据可视化",
+        "机器学习", "深度学习", "Next.js", "FastAPI",
+    ],
     "sameAs": ["https://github.com/zbhgis", "https://zbhgis.github.io",
                "https://zbhgis.blog.csdn.net"],
 }
@@ -2042,8 +2049,10 @@ def main() -> int:
 
 ## 姊妹站点
 
-- [浩瀚地学主站](https://www.zbhgis.com): 个人技术博客 — 遥感 / GIS / Python / 地学研究
+- [浩瀚地学主站](https://www.zbhgis.com): 在线工具与作者档案 — 遥感 / GIS / Python / 地学研究与工具箱
+- [文章站](https://article.zbhgis.com): 博客与技术笔记 — 遥感 / GIS / 编程教程与文档
 - [GeoSciPlot 图库](https://geosciplot.zbhgis.com): 地学科研绘图参考图库 — 公开发表论文的图表、DOI 出处与取色工具
+- [works 作品集](https://works.zbhgis.com): 图像、代码实验与交互作品档案
 
 ## 引用说明
 
