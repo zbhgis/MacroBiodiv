@@ -1,6 +1,6 @@
-:root{--bg:#07080a;--text:#f4f1e9;--dim:rgba(244,241,233,.56);--faint:rgba(244,241,233,.34);--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.20);--accent:#df5235;--card:rgba(255,255,255,.035);--card2:rgba(255,255,255,.065);--header-bg:rgba(7,8,10,.88);--accent-soft:rgba(223,82,53,.12);--hairline-strong:rgba(255,255,255,.20);--scrollbar-thumb:rgba(255,255,255,.16);--scrollbar-thumb-hover:rgba(255,255,255,.28);--red:#df5235;--glow:rgba(223,82,53,.10);--ph-bg:rgba(255,255,255,.04);--fab-bg:rgba(13,14,17,.78);--sans:'Helvetica Neue',Arial,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;--mono:'IBM Plex Mono','SFMono-Regular',Consolas,'Courier New',monospace;color-scheme:dark}
+:root{--bg:#07080a;--text:#f4f1e9;--dim:rgba(244,241,233,.56);--faint:rgba(244,241,233,.34);--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.20);--accent:#df5235;--card:rgba(255,255,255,.035);--card2:rgba(255,255,255,.065);--panel:#111413;--panel-line:rgba(242,240,234,.28);--header-bg:rgba(7,8,10,.88);--accent-soft:rgba(223,82,53,.12);--hairline-strong:rgba(255,255,255,.20);--scrollbar-thumb:rgba(255,255,255,.16);--scrollbar-thumb-hover:rgba(255,255,255,.28);--red:#df5235;--glow:rgba(223,82,53,.10);--ph-bg:rgba(255,255,255,.04);--fab-bg:rgba(13,14,17,.78);--sans:'Helvetica Neue',Arial,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;--mono:'IBM Plex Mono','SFMono-Regular',Consolas,'Courier New',monospace;color-scheme:dark}
 :root[data-theme=dark]{color-scheme:dark}
-:root[data-theme=light]{--bg:#f6f3ec;--text:#1b1916;--dim:#5d574e;--faint:#8a8276;--line:#e5dfd3;--line2:#d0c8b8;--accent:#c9482e;--card:#fffdf8;--card2:#f1ece2;--header-bg:rgba(246,243,236,.90);--accent-soft:rgba(201,72,46,.10);--hairline-strong:#d0c8b8;--scrollbar-thumb:#d8d1c4;--scrollbar-thumb-hover:#b9b0a1;--red:#c9482e;--glow:rgba(201,72,46,.07);--ph-bg:#ece6db;--fab-bg:rgba(255,253,248,.88);color-scheme:light}
+:root[data-theme=light]{--bg:#f6f3ec;--text:#1b1916;--dim:#5d574e;--faint:#8a8276;--line:#e5dfd3;--line2:#d0c8b8;--accent:#c9482e;--card:#fffdf8;--card2:#f1ece2;--panel:#fbf9f4;--panel-line:rgba(17,20,19,.36);--header-bg:rgba(246,243,236,.90);--accent-soft:rgba(201,72,46,.10);--hairline-strong:#d0c8b8;--scrollbar-thumb:#d8d1c4;--scrollbar-thumb-hover:#b9b0a1;--red:#c9482e;--glow:rgba(201,72,46,.07);--ph-bg:#ece6db;--fab-bg:rgba(255,253,248,.88);color-scheme:light}
 /* ── 字号体系（4 档变量 + h2；全部 font-size 只允许用这些变量，禁止散落 px；
    菜单栏 .mnav 与大标题 clamp 为固定框架不参与调节。放大档 data-fs=lg 只覆盖变量，
    布局零改动。偏好存 localStorage mbd-fs，head 内联脚本渲染前置位防闪烁）── */
@@ -47,7 +47,7 @@ html{background:var(--bg);scrollbar-gutter:stable}
    --fs-base 字号，字号体系一上按钮就跟着变大（踩坑记录） */
 .mnav-more-caret{flex:none;width:11px;height:11px;transition:transform .16s}
 .mnav-more:hover .mnav-more-caret,.mnav-more:has(.mnav-more-trigger:focus-visible) .mnav-more-caret{transform:rotate(180deg)}
-.mnav-dd{display:none;position:absolute;top:100%;right:0;min-width:148px;margin:0;padding:5px;list-style:none;background:var(--bg);border:1px solid var(--line2);border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.16);z-index:60}
+.mnav-dd{display:none;position:absolute;top:100%;right:0;min-width:148px;margin:0;padding:5px;list-style:none;background:var(--panel);border:1px solid var(--panel-line);border-radius:6px;box-shadow:0 16px 36px rgba(0,0,0,.32);z-index:60}
 .mnav-more:hover .mnav-dd,.mnav-more:has(.mnav-more-trigger:focus-visible) .mnav-dd{display:block}
 /* 键盘焦点统一可见（此前仅导航下拉有焦点态，正文按钮暗色下几乎不可见） */
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -698,20 +698,10 @@ html[data-theme=light] .st-tc3{--tc:#7553a0}html[data-theme=light] .st-tc4{--tc:
 .mnav-more-trigger{padding:4px 8px;font-family:inherit;font-size: 14px;letter-spacing:.02em;border:none;background:none;cursor:pointer}
 .mnav-more-caret{width:11px;height:11px}
 .mnav-more:hover .mnav-more-caret,.mnav-more[data-open=true] .mnav-more-caret,.mnav-more:has(.mnav-more-trigger:focus-visible) .mnav-more-caret{transform:rotate(180deg)}
-.mnav-more-dd{top:100%;right:0;min-width:168px;margin-top:0;padding:6px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:60}
-.mnav-more-dd::before{content:"";position:absolute;left:0;right:0;top:-6px;height:6px}
 .mnav-more[data-open=true] .mnav-more-dd{display:block}
-.mnav-more-dd a{gap:8px;padding:8px 12px;border-radius:7px;font-size: 14px;color:var(--dim)}
-.mnav-more-dd a .mnav-ico{width:14px;height:14px;color:var(--faint);flex:none}
-.mnav-more-dd a:hover{color:var(--text);background:var(--card2)}
-.mnav-more-dd .mnav-dd-sep{height:1px;background:var(--line);margin:5px 4px}
 .mnav-m{margin-left:auto}
 .mnav-icon{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);transition:color .16s,border-color .16s,background-color .16s}
 .mnav-icon:hover,.mnav-m[open] .mnav-icon{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-.mnav-dd{top:100%;right:0;min-width:160px;margin-top:2px;padding:6px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
-.mnav-dd a{padding:8px 12px;border-radius:7px;font-size: 14px;color:var(--dim)}
-.mnav-dd a:hover{color:var(--text);background:var(--card2)}
-.mnav-dd-sep{background:var(--line);margin:5px 4px}
 /* ── 容器：1320 宽屏；仅在中窄屏（右侧控件队列可能压到正文）给右内边距让位 ── */
 .wrap{max-width:1320px;padding:0 24px}
 @media (min-width:641px) and (max-width:1470px){.wrap{padding-right:74px}}
