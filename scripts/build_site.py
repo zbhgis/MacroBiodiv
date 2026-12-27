@@ -279,7 +279,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
     ] + ([f'<meta name="keywords" content="{esc(keywords)}">'] if keywords else []))
     # ── 顶部菜单栏：全部页面共用，样式对齐主站 zbhgis.com（v3-nav 同源）。
     #    左站点名 / 右导航组：每周速递（/weekly/）· 全站统计（/statistics/，按 path 标 active）
-    #    · 工具▾ 下拉（hover / focus-visible 展开，纯 CSS；工具箱 / GeoSciPlot / MacroBiodiv 三项与主站一致）。
+    #    · 更多▾ 下拉（hover / focus-visible 展开，纯 CSS；固定四项：主站 / 文章 / 工具 / 关于）。
     #    菜单项与下拉项均带主站同款 14/15px stroke 图标；≤640px 转 details 汉堡 ──
     is_weekly = path.startswith("/weekly")
     is_stats = path.startswith("/statistics")
@@ -310,7 +310,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a class="mnav-link" data-active="{str(is_weekly).lower()}" href="/weekly/"{cur_w}>每周速递</a></li>
 <li><a class="mnav-link" data-active="{str(is_stats).lower()}" href="/statistics/"{cur_s}>全站统计</a></li>
 <li><a class="mnav-link" data-active="{str(is_about).lower()}" href="/about/"{cur_a}>关于本站</a></li>
-<li class="mnav-more" data-open="false"><button type="button" class="mnav-link mnav-more-trigger" aria-haspopup="true" aria-expanded="false">更多<svg class="mnav-more-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button><ul class="mnav-dd mnav-more-dd"><li><a href="https://www.zbhgis.com/" target="_blank" rel="noopener"><svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>浩瀚地学</a></li><li><a href="https://article.zbhgis.com/" target="_blank" rel="noopener">{ico_article}文章</a></li><li><a href="https://www.zbhgis.com/tools" target="_blank" rel="noopener">{ico_tools}工具</a></li></ul></li>
+<li class="mnav-more" data-open="false"><button type="button" class="mnav-link mnav-more-trigger" aria-haspopup="true" aria-expanded="false">更多<svg class="mnav-more-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button><ul class="mnav-dd mnav-more-dd"><li><a href="https://www.zbhgis.com/" target="_blank" rel="noopener"><svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>主站</a></li><li><a href="https://article.zbhgis.com/" target="_blank" rel="noopener">{ico_article}文章</a></li><li><a href="https://www.zbhgis.com/tools" target="_blank" rel="noopener">{ico_tools}工具</a></li><li><a href="https://www.zbhgis.com/about" target="_blank" rel="noopener">{ico_info}关于</a></li></ul></li>
 </ul>
 <details class="mnav-m">
 <summary class="mnav-icon" title="菜单" aria-label="打开菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
@@ -320,9 +320,10 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a href="/statistics/"{cur_s}>全站统计</a></li>
 <li><a href="/about/"{cur_a}>关于本站</a></li>
 <li class="mnav-dd-sep" role="separator"></li>
-<li><a href="https://www.zbhgis.com/" rel="noopener" target="_blank">浩瀚地学</a></li>
+<li><a href="https://www.zbhgis.com/" rel="noopener" target="_blank">主站</a></li>
 <li><a href="https://article.zbhgis.com/" rel="noopener" target="_blank">文章</a></li>
 <li><a href="https://www.zbhgis.com/tools" rel="noopener" target="_blank">工具</a></li>
+<li><a href="https://www.zbhgis.com/about" rel="noopener" target="_blank">关于</a></li>
 </ul>
 </details>
 </nav>
