@@ -94,6 +94,20 @@ DEFAULT_CFG = {
     "server": {"host": "", "webroot": "/var/www/macrobiodiv"},
 }
 
+# 五站统一图谱清单：@id / name / url 与各站 WebSite 节点一一对应，供 Person.owns 引用
+SITE_NETWORK = [
+    {"@type": "WebSite", "@id": "https://www.zbhgis.com/#website",
+     "name": "浩瀚地学", "url": "https://www.zbhgis.com/"},
+    {"@type": "WebSite", "@id": "https://geosciplot.zbhgis.com/#website",
+     "name": "GeoSciPlot", "url": "https://geosciplot.zbhgis.com/"},
+    {"@type": "WebSite", "@id": "https://macrobiodiv.zbhgis.com/#website",
+     "name": "MacroBiodiv", "url": "https://macrobiodiv.zbhgis.com/"},
+    {"@type": "WebSite", "@id": "https://article.zbhgis.com/#website",
+     "name": "浩瀚地学 · 文章", "url": "https://article.zbhgis.com/"},
+    {"@type": "WebSite", "@id": "https://works.zbhgis.com/#website",
+     "name": "HAN — Work", "url": "https://works.zbhgis.com/"},
+]
+
 # 作者实体：与主站 /about 的 Person 共用同一 @id、URL 与 sameAs，把子域内容归因到
 # 同一作者（E-E-A-T / GEO）。站点是品牌，publisher 仍用 Organization。
 AUTHOR_LD = {
@@ -110,6 +124,7 @@ AUTHOR_LD = {
     ],
     "sameAs": ["https://github.com/zbhgis", "https://zbhgis.github.io",
                "https://zbhgis.blog.csdn.net"],
+    "owns": SITE_NETWORK,
 }
 
 
@@ -672,9 +687,12 @@ def build_index(cfg: dict, items: list) -> str:
     if base:
         ld = {
             "@context": "https://schema.org", "@type": "WebSite",
+            "@id": base + "/#website",
             "name": cfg["title"], "alternateName": cfg["subtitle"],
             "url": base, "description": cfg["lede"], "inLanguage": "zh-CN",
-            # 站点品牌与作者实体分离：publisher 挂主站同一 Person，形成跨域实体图谱
+            # 站点隶属主站五站网络；publisher 挂主站同一 Person（含 owns 五站清单）
+            "isPartOf": {"@type": "WebSite", "@id": "https://www.zbhgis.com/#website",
+                         "name": "浩瀚地学", "url": "https://www.zbhgis.com/"},
             "publisher": AUTHOR_LD,
             # SearchAction：站点有 /search/ 全文检索，声明后引擎可把站内检索挂进结果
             "potentialAction": {
@@ -692,15 +710,18 @@ def build_index(cfg: dict, items: list) -> str:
     if base:
         col = {
             "@context": "https://schema.org", "@type": "CollectionPage",
+            "@id": base + "/#page",
             "name": "全部文献",
             "headline": f"{cfg['subtitle']} · {cfg['title']}",
             "description": cfg["lede"],
             "url": base + "/",
             "inLanguage": "zh-CN",
-            "isPartOf": {"@type": "WebSite", "name": cfg["title"], "url": base + "/"},
+            "isPartOf": {"@type": "WebSite", "@id": base + "/#website",
+                         "name": cfg["title"], "url": base + "/"},
             # itemListElement 属于 ItemList：CollectionPage 用 hasPart 挂全量清单
             "hasPart": {
                 "@type": "ItemList",
+                "name": "全部文献",
                 "numberOfItems": len(items),
                 "itemListElement": [
                     {"@type": "ListItem", "position": i + 1,
@@ -914,10 +935,12 @@ def build_detail(cfg: dict, items: list, idx: int) -> str:
         og_image = (f"{base}/assets/{cov}" if (base and cov) else "")
     ld = {
         "@context": "https://schema.org", "@type": "ScholarlyArticle",
+        "@id": (base + f"/{p['id']}/#article") if base else None,
         "name": p.get("title") or "",
         "headline": p.get("title") or "",          # 与 name 同值，兼容只读 headline 的引擎
         "alternateName": (p.get("title_zh") or "").strip() or None,
-        "inLanguage": "en",                 # 描述的是原论文语言（页面本身 lang=zh-CN）
+        # 页面同时提供中文摘要与英文原题/摘要：双语声明，避免把中英混合内容标成纯英文
+        "inLanguage": ["zh-CN", "en"],
         "description": zh_abs or en_abs or None,
         "author": [{"@type": "Person", "name": a} for a in (p.get("authors") or [])],
         "datePublished": p.get("published") or p.get("year") or None,
@@ -944,6 +967,28 @@ def build_detail(cfg: dict, items: list, idx: int) -> str:
     # "</script>" 会出现于标题/摘要时会把内嵌 script 提前截断：把 "<" 转成 Unicode 转义
     ld_html = (json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c") if base else "")
     ld_block = ('<script type="application/ld+json">' + ld_html + "</script>") if ld_html else ""
+    # 页面实体：把 ScholarlyArticle 锚定到带 isPartOf 的 WebPage，补齐
+    # WebPage → WebSite → 主站五站网络的层级（此前只有文章实体与面包屑）
+    if base:
+        page_url = base + f"/{p['id']}/"
+        wp = {
+            "@context": "https://schema.org", "@type": "WebPage",
+            "@id": page_url,
+            "url": page_url,
+            "name": seo_title,
+            "description": desc,
+            "inLanguage": "zh-CN",
+            "isPartOf": {"@type": "WebSite", "@id": base + "/#website",
+                         "name": cfg["title"], "url": base + "/"},
+            "mainEntity": {"@type": "ScholarlyArticle", "@id": page_url + "#article"},
+            "datePublished": p.get("published") or p.get("year") or None,
+            "primaryImageOfPage": og_image or None,
+            "publisher": AUTHOR_LD,
+        }
+        wp = {k: v for k, v in wp.items() if v}
+        ld_block += ('<script type="application/ld+json">'
+                     + json.dumps(wp, ensure_ascii=False).replace("<", "\\u003c")
+                     + "</script>")
     # 面包屑（首页 → 文献详情）：与主站文章页同构，帮引擎把文献实体挂到站内层级
     if base:
         bc = {"@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -1235,7 +1280,8 @@ def build_about(cfg: dict) -> str:
             "description": desc_about,
             "inLanguage": "zh-CN",
             "mainEntity": AUTHOR_LD,
-            "isPartOf": {"@type": "WebSite", "name": cfg["title"], "url": base + "/"},
+            "isPartOf": {"@type": "WebSite", "@id": base + "/#website",
+                         "name": cfg["title"], "url": base + "/"},
         }
         ld_html = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
         ld_about = '<script type="application/ld+json">' + ld_html + "</script>"
@@ -1455,6 +1501,7 @@ def build_weekly(cfg: dict) -> tuple[list[str], list[dict]]:
         wbase = (cfg.get("site_url") or "").rstrip("/")
         ld_w = {
             "@context": "https://schema.org", "@type": "BlogPosting",
+            "@id": (wbase + f"/weekly/{p['slug']}/#article") if wbase else None,
             "headline": p["title"],
             "description": (p["summary"] or "").strip() or None,
             "datePublished": p["date"] or None,
@@ -1469,7 +1516,8 @@ def build_weekly(cfg: dict) -> tuple[list[str], list[dict]]:
                           "logo": ({"@type": "ImageObject",
                                     "url": wbase + "/assets/logo.png"} if wbase else None),
                           "founder": AUTHOR_LD},
-            "isPartOf": ({"@type": "WebSite", "name": cfg["title"], "url": wbase + "/"}
+            "isPartOf": ({"@type": "WebSite", "@id": wbase + "/#website",
+                          "name": cfg["title"], "url": wbase + "/"}
                          if wbase else None),
             "image": p["og_image"] or None,
             "articleSection": "每周速递",
@@ -1588,16 +1636,19 @@ def build_weekly(cfg: dict) -> tuple[list[str], list[dict]]:
     if wbase_l:
         col = {
             "@context": "https://schema.org", "@type": "CollectionPage",
+            "@id": wbase_l + "/weekly/#page",
             "name": "每周速递",
             "headline": f"每周速递 · {cfg['title']}",
             "description": (f"Nature / Science / Cell 系列大尺度生物多样性研究每周精选，"
                              f"共 {n_week} 期。"),
             "url": wbase_l + "/weekly/",
             "inLanguage": "zh-CN",
-            "isPartOf": {"@type": "WebSite", "name": cfg["title"], "url": wbase_l + "/"},
+            "isPartOf": {"@type": "WebSite", "@id": wbase_l + "/#website",
+                         "name": cfg["title"], "url": wbase_l + "/"},
             # itemListElement 属于 ItemList：CollectionPage 用 hasPart 挂全量期次
             "hasPart": {
                 "@type": "ItemList",
+                "name": "每周速递",
                 "numberOfItems": n_week,
                 "itemListElement": [
                     {"@type": "ListItem", "position": i + 1,
@@ -1973,18 +2024,32 @@ def main() -> int:
         # 允许产出引用的 AI 引擎抓取，语义同主站"让模型看到、引用我们"。
         # 另补中文搜索引擎与其 AI 抓取端（本站受众在中文侧，B 家引擎不吃默认 * 的兼容匹配）
         ai_crawlers = (
-            "GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-Web",
-            "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended",
-            "CCBot", "Meta-ExternalAgent", "FacebookBot", "Applebot", "Applebot-Extended",
-            "Amazonbot", "DuckAssistBot", "Bytespider", "PetalBot",
-            "Omgilibot", "YouBot", "Diffbot", "Bytedance",
+            # 与主站 / 文章站 / GeoSciPlot / works robots 对齐（37 个 AI 抓取端）
+            "GPTBot", "ChatGPT-User", "Claude-Web", "ClaudeBot", "Claude-SearchBot",
+            "Claude-User", "CCBot", "PerplexityBot", "Google-Extended",
+            "Google-CloudVertexBot", "OAI-SearchBot", "Meta-ExternalAgent",
+            "Meta-ExternalFetcher", "Applebot-Extended", "Amazonbot", "DuckAssistBot",
+            "Bytespider", "Applebot", "PetalBot", "FacebookBot", "Perplexity-User",
+            "Omgilibot", "YouBot", "Diffbot", "Bytedance", "TencentBot", "PanguBot",
+            "KimiBot", "MoonshotBot", "Kimi-SearchBot", "Kimi-User", "Kimi-Agent",
+            "MistralAI-User", "MistralAI-Index", "MistralAI-Training", "AI2Bot",
+            "cohere-ai",
         )
-        # 中文搜索引擎（本站受众在中文侧）；Sogou 的 UA 名含空格，不符合 RFC 9309 的
-        # UA-name 字符集（写了会被忽略），故不列——通配 * 已允许它抓取
-        cn_engines = ("Baiduspider", "360Spider", "YisouSpider")
-        robots_lines = (["User-agent: *", "Allow: /", "Disallow: /api/", ""]
-                        + [f"User-agent: {ua}\nAllow: /\nDisallow: /api/" for ua in ai_crawlers + cn_engines]
-                        + ["", "Sitemap: " + base + "/sitemap.xml"])
+        # 中文搜索引擎与主站 / 文章站清单保持一致（含 Sogou；通配组已允许其余抓取）
+        cn_engines = ("Baiduspider", "360Spider", "YisouSpider", "Sogou web spider")
+        social_crawlers = (
+            "FacebookExternalHit", "Twitterbot", "LinkedInBot", "Slackbot",
+            "Discordbot", "TelegramBot", "Pinterestbot",
+        )
+        robots_lines = (
+            ["# Content-Signal：搜索可收录、AI 可引用、默认不允许模型训练",
+             "Content-Signal: search=yes, ai-input=yes, ai-train=no", "",
+             "User-agent: *", "Allow: /", "Disallow: /api/", ""]
+            + [f"User-agent: {ua}\nAllow: /\nDisallow: /api/" for ua in ai_crawlers + cn_engines]
+            + ["# 社交预览抓取"]
+            + [f"User-agent: {ua}\nAllow: /\nDisallow: /api/" for ua in social_crawlers]
+            + ["", "Sitemap: " + base + "/sitemap.xml", ""]
+        )
         (SITE / "robots.txt").write_text("\n".join(robots_lines) + "\n", encoding="utf-8")
         today = time.strftime("%Y-%m-%d")
         # lastmod 用每篇文献真实的收录日期（added），而非构建时间——
@@ -2082,10 +2147,10 @@ def main() -> int:
 
 ## 姊妹站点
 
-- [浩瀚地学主站](https://www.zbhgis.com): 在线工具与作者档案 — 遥感 / GIS / Python / 地学研究与工具箱
-- [文章站](https://article.zbhgis.com): 博客与技术笔记 — 遥感 / GIS / 编程教程与文档
-- [GeoSciPlot 图库](https://geosciplot.zbhgis.com): 地学科研绘图参考图库 — 公开发表论文的图表、DOI 出处与取色工具
-- [works 作品集](https://works.zbhgis.com): 图像、代码实验与交互作品档案
+- [浩瀚地学主站](https://www.zbhgis.com): 在线工具与作者档案 — 遥感 / GIS / Python / 地学研究与工具箱（索引 https://www.zbhgis.com/llms.txt · 全文 https://www.zbhgis.com/llms-full.txt）
+- [文章站](https://article.zbhgis.com): 博客与技术笔记 — 遥感 / GIS / 编程教程与文档（索引 https://article.zbhgis.com/llms.txt · 全文 https://article.zbhgis.com/llms-full.txt）
+- [GeoSciPlot 图库](https://geosciplot.zbhgis.com): 地学科研绘图参考图库 — 公开发表论文的图表、DOI 出处与取色工具（索引 https://geosciplot.zbhgis.com/llms.txt · 全文 https://geosciplot.zbhgis.com/llms-full.txt）
+- [HAN — Work 作品集](https://works.zbhgis.com): 图像、代码实验与交互作品档案（索引 https://works.zbhgis.com/llms.txt · 全文 https://works.zbhgis.com/llms-full.txt）
 
 ## 引用说明
 
@@ -2141,6 +2206,11 @@ def main() -> int:
 > 以及 {n_weekly} 期「每周速递」中文精选正文。元数据来自 Crossref / OpenAlex，
 > 中文摘要为 AI 辅助翻译（初译 + 审校），可能存在术语偏差，引用请以 DOI 指向的原文为准。
 > 站点首页: {base}/ · 索引文件: {base}/llms.txt · 生成: {today}
+> 姊妹站点索引与全文：
+> - 浩瀚地学主站: https://www.zbhgis.com/llms.txt · https://www.zbhgis.com/llms-full.txt
+> - 文章站: https://article.zbhgis.com/llms.txt · https://article.zbhgis.com/llms-full.txt
+> - GeoSciPlot: https://geosciplot.zbhgis.com/llms.txt · https://geosciplot.zbhgis.com/llms-full.txt
+> - HAN — Work: https://works.zbhgis.com/llms.txt · https://works.zbhgis.com/llms-full.txt
 
 ## 文献（{len(items)} 篇，新→旧）
 
