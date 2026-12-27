@@ -1060,9 +1060,26 @@ def build_stats_page(cfg: dict, items: list) -> str:
   </section>
 </div>
 <p class="st-cta">想找某篇文献？<a href="../search/">去全站搜索</a>，或回<a href="../">文献库首页</a>按标签与期刊浏览。</p>"""
-    return page_shell(cfg, f"全站统计 · {cfg['title']}", body, depth=1, path="/statistics/",
-                      description=(f"全站统计：{len(items)} 篇文献的期刊分布、发表年份、"
-                                   "文章类型、标签与高频词，以及每周速递概览。"),
+    stats_desc = (f"全站统计：{len(items)} 篇文献的期刊分布、发表年份、"
+                  "文章类型、标签与高频词，以及每周速递概览。")
+    base = (cfg.get("site_url") or "").rstrip("/")
+    ld_stats = ""
+    if base:
+        ld = {
+            "@context": "https://schema.org", "@type": "WebPage",
+            "@id": base + "/statistics/#webpage",
+            "url": base + "/statistics/",
+            "name": f"全站统计 · {cfg['title']}",
+            "description": stats_desc,
+            "inLanguage": "zh-CN",
+            "isPartOf": {"@type": "WebSite", "@id": base + "/#website",
+                         "name": cfg["title"], "url": base + "/"},
+            "publisher": AUTHOR_LD,
+        }
+        ld_stats = '<script type="application/ld+json">' + json.dumps(
+            ld, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+    return page_shell(cfg, f"全站统计 · {cfg['title']}", body + ld_stats, depth=1, path="/statistics/",
+                      description=stats_desc,
                       extra_assets=["stats-data.js", "stats.js"])
 
 
@@ -1165,9 +1182,25 @@ def build_rss_page(cfg: dict, items: list) -> str:
   </div>
 </div>
 """
-    return page_shell(cfg, f"RSS 订阅 · {cfg['title']}", body, path="/rss/", depth=1,
-                      description="按期刊与文章类型生成专属 RSS 订阅链接，"
-                                  "文献库更新时自动推送到你的 RSS 阅读器。",
+    rss_desc = ("按期刊与文章类型生成专属 RSS 订阅链接，"
+                "文献库更新时自动推送到你的 RSS 阅读器。")
+    ld_rss = ""
+    if base:
+        ld = {
+            "@context": "https://schema.org", "@type": "WebPage",
+            "@id": base + "/rss/#webpage",
+            "url": base + "/rss/",
+            "name": f"RSS 订阅 · {cfg['title']}",
+            "description": rss_desc,
+            "inLanguage": "zh-CN",
+            "isPartOf": {"@type": "WebSite", "@id": base + "/#website",
+                         "name": cfg["title"], "url": base + "/"},
+            "publisher": AUTHOR_LD,
+        }
+        ld_rss = '<script type="application/ld+json">' + json.dumps(
+            ld, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+    return page_shell(cfg, f"RSS 订阅 · {cfg['title']}", body + ld_rss, path="/rss/", depth=1,
+                      description=rss_desc,
                       extra_assets=["rss.js"])
 
 
