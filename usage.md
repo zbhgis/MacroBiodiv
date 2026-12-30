@@ -103,6 +103,7 @@ scp -r site/. root@47.98.133.104:/var/www/macrobiodiv/
 
 首页 200、任一文献详情页 200 且带 canonical、`/weekly/` 列表按月分组、
 IndexNow key 文件 200、随机坏路径返回**真 404**（不是首页）。
+英文页：`/en/`、`/en/about/`、`/sitemap-en.xml`、`/llms-en.txt` 均为 200；英文 HTML 不含中日韩字符。
 全站无服务器编译——构建永远在本地做，服务器只放静态文件。
 
 ## 大模型中文化
@@ -158,7 +159,8 @@ DNS 子域 A 记录 → acme.sh 签证书 → 挂载 `deploy/nginx-macrobiodiv.c
 ## 站点功能补充说明
 
 - **顶部菜单栏**：与主站工具页同源的面包屑细栏（非吸顶）——左「浩瀚地学 / 工具箱 /
-  MacroBiodiv」，右「RSS 订阅 / 每周速递 / 全站统计 / 关于本站」，窄屏自动转汉堡菜单
+  MacroBiodiv」，右「RSS 订阅 / 每周速递 / 全站统计 / 关于本站 / EN」，窄屏自动转汉堡菜单
+- **英文页（出海 Phase 2，2026-12-30）**：`scripts/build_en.py` 自动生成 `/en/` 与 `/en/about/`；文案/UI 词条在 `i18n/en.json`，英文简介源在 `content/about.en.md`；样式只加 `.en-page` 作用域，中文页不受影响。阶段范围仅英文首页与简介，交互库界面与中文摘要仍为中文。构建产物含 `sitemap-en.xml`、`llms-en.txt`，robots.txt 同时挂中英文 sitemap
 - **每周速递列表翻页**：每页最多 3 个月（页码条切换、月份 chip 跳转、`#pN` 记位）；
   文章图片 jsdelivr 外链直显 + 前端多源自动降级（cdn → fastly → gcore → GitHub 源站）
 - **筛选与排序 URL 分享**：`/?tag=海冰|冻土&journal=Nature|Science&sort=rand`

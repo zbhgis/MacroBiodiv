@@ -257,10 +257,22 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
     # 语义索引；llms.txt 内部再指向全文
     if base:
         llms_links = (f'\n<link rel="alternate" type="text/plain" href="{esc(base + "/llms.txt")}" title="llms.txt">'
-                      f'\n<link rel="alternate" type="text/plain" href="{esc(base + "/llms-full.txt")}" title="llms-full.txt">')
+                      f'\n<link rel="alternate" type="text/plain" href="{esc(base + "/llms-full.txt")}" title="llms-full.txt">'
+                      f'\n<link rel="alternate" type="text/plain" href="{esc(base + "/llms-en.txt")}" title="llms-en.txt">')
     else:
         llms_links = (f'\n<link rel="alternate" type="text/plain" href="{up}llms.txt" title="llms.txt">'
-                      f'\n<link rel="alternate" type="text/plain" href="{up}llms-full.txt" title="llms-full.txt">')
+                      f'\n<link rel="alternate" type="text/plain" href="{up}llms-full.txt" title="llms-full.txt">'
+                      f'\n<link rel="alternate" type="text/plain" href="{up}llms-en.txt" title="llms-en.txt">')
+    # hreflang：只有首页与关于本站已有英文对应页（/en/、/en/about/），其余中文页不虚构配对
+    alternates = ""
+    if base and path == "/":
+        alternates = (f'\n<link rel="alternate" hreflang="zh-CN" href="{esc(base)}/">'
+                      f'\n<link rel="alternate" hreflang="en" href="{esc(base)}/en/">'
+                      f'\n<link rel="alternate" hreflang="x-default" href="{esc(base)}/">')
+    elif base and path == "/about/":
+        alternates = (f'\n<link rel="alternate" hreflang="zh-CN" href="{esc(base)}/about/">'
+                      f'\n<link rel="alternate" hreflang="en" href="{esc(base)}/en/about/">'
+                      f'\n<link rel="alternate" hreflang="x-default" href="{esc(base)}/about/">')
     # theme-color 与 :root token 同值（深 #0d1117 / 浅 #fff）。默认全暗色：地址条
     # 固定深色跟随页面默认，访客手动切浅色时由 papers.js 同步改写（此前按系统
     # 双值输出，浅色系统手机上是「暗页面 + 浅地址条」的错配）；apple-touch-icon
@@ -310,6 +322,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a class="mnav-link" data-active="{str(is_weekly).lower()}" href="/weekly/"{cur_w}>每周速递</a></li>
 <li><a class="mnav-link" data-active="{str(is_stats).lower()}" href="/statistics/"{cur_s}>全站统计</a></li>
 <li><a class="mnav-link" data-active="{str(is_about).lower()}" href="/about/"{cur_a}>关于本站</a></li>
+<li><a class="mnav-link" href="/en/" hreflang="en" lang="en">EN</a></li>
 <li class="mnav-more" data-open="false"><button type="button" class="mnav-link mnav-more-trigger" aria-haspopup="true" aria-expanded="false">更多<svg class="mnav-more-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button><ul class="mnav-dd mnav-more-dd"><li><a href="https://www.zbhgis.com/" target="_blank" rel="noopener"><svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>主站</a></li><li><a href="https://article.zbhgis.com/" target="_blank" rel="noopener">{ico_article}文章</a></li><li><a href="https://www.zbhgis.com/tools" target="_blank" rel="noopener">{ico_tools}工具</a></li><li><a href="https://www.zbhgis.com/about" target="_blank" rel="noopener">{ico_info}关于</a></li></ul></li>
 </ul>
 <details class="mnav-m">
@@ -319,6 +332,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a href="/weekly/"{cur_w}>每周速递</a></li>
 <li><a href="/statistics/"{cur_s}>全站统计</a></li>
 <li><a href="/about/"{cur_a}>关于本站</a></li>
+<li><a href="/en/" hreflang="en" lang="en">English</a></li>
 <li class="mnav-dd-sep" role="separator"></li>
 <li><a href="https://www.zbhgis.com/" rel="noopener" target="_blank">主站</a></li>
 <li><a href="https://article.zbhgis.com/" rel="noopener" target="_blank">文章</a></li>
@@ -365,7 +379,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <meta name="description" content="{esc(desc)}">
 {robots_meta}
 {og}
-{canonical}
+{canonical}{alternates}
 {twitter}
 {llms_links}
 {head_extra}
@@ -1920,7 +1934,7 @@ def main() -> int:
         # 与下方周报清理的 live 比对同一写法；空库时 live 为空集，详情页全部照搬。
         live = {p["id"] for p in items}
         for d in SITE.iterdir():
-            if (d.is_dir() and d.name not in ("assets", "search", "weekly", "statistics", "about", "rss")
+            if (d.is_dir() and d.name not in ("assets", "search", "weekly", "statistics", "about", "rss", "en")
                     and d.name not in live
                     and (d / "index.html").exists()):
                 trash.mkdir(parents=True, exist_ok=True)
@@ -2049,7 +2063,8 @@ def main() -> int:
             + [f"User-agent: {ua}\nAllow: /\nDisallow: /api/" for ua in ai_crawlers + cn_engines]
             + ["# 社交预览抓取"]
             + [f"User-agent: {ua}\nAllow: /\nDisallow: /api/" for ua in social_crawlers]
-            + ["", "Sitemap: " + base + "/sitemap.xml", ""]
+            + ["", "Sitemap: " + base + "/sitemap.xml",
+               "Sitemap: " + base + "/sitemap-en.xml", ""]
         )
         (SITE / "robots.txt").write_text("\n".join(robots_lines) + "\n", encoding="utf-8")
         today = time.strftime("%Y-%m-%d")
@@ -2059,6 +2074,9 @@ def main() -> int:
         about_src = ROOT / "content" / "about.md"
         about_lastmod = (time.strftime("%Y-%m-%d", time.localtime(about_src.stat().st_mtime))
                          if about_src.exists() else "")
+        about_en_src = ROOT / "content" / "about.en.md"
+        about_en_lastmod = (time.strftime("%Y-%m-%d", time.localtime(about_en_src.stat().st_mtime))
+                            if about_en_src.exists() else home_lastmod)
         wk_dates = {w["slug"]: (str(w.get("date") or "").split("T")[0] or today)
                     for w in weekly_index}
         wk_lastmod = max(wk_dates.values(), default=today)
@@ -2096,6 +2114,19 @@ def main() -> int:
                       f"<changefreq>monthly</changefreq><priority>0.8</priority>{img_xml}</url>")
         sm.append("</urlset>")
         (SITE / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
+        # sitemap-en.xml：英文页专用索引，附 en/zh-CN/x-default 互指；中文 sitemap.xml 保持原样
+        sm_en = ['<?xml version="1.0" encoding="UTF-8"?>',
+                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+                 ' xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+        for loc, zh_loc, lm in [(base + "/en/", base + "/", home_lastmod),
+                                (base + "/en/about/", base + "/about/", about_en_lastmod)]:
+            lm_xml = f"<lastmod>{lm}</lastmod>" if lm else ""
+            links = (f'<xhtml:link rel="alternate" hreflang="en" href="{loc}"/>'
+                     f'<xhtml:link rel="alternate" hreflang="zh-CN" href="{zh_loc}"/>'
+                     f'<xhtml:link rel="alternate" hreflang="x-default" href="{zh_loc}"/>')
+            sm_en.append(f"<url><loc>{loc}</loc>{lm_xml}{links}</url>")
+        sm_en.append("</urlset>")
+        (SITE / "sitemap-en.xml").write_text("\n".join(sm_en) + "\n", encoding="utf-8")
         # llms.txt / llms-full.txt（GEO）：分两层，与 llms.txt 规范一致 ——
         # llms.txt 是**索引**（栏目 / 主题 / 全量题录 / 周报期次，保持小巧）；
         # llms-full.txt 是**全文**（每篇带中英文摘要 + 周报正文），答案引擎要整段引用时拉它。
@@ -2134,6 +2165,12 @@ def main() -> int:
 - [RSS 周报订阅]({base}/weekly.xml): 最近 3 期每周速递（Atom）
 - [RSS 定制订阅]({base}/rss/): 按期刊 / 文章类型 / 标题语言生成专属订阅链接
 
+## English
+
+- [English home]({base}/en/): overview, English paper cards, browse by journal and article type
+- [About in English]({base}/en/about/): coverage, selection, metadata sources, citation and copyright notes
+- [English index for AI assistants]({base}/llms-en.txt): all papers with English metadata
+
 ## 主题标签（按篇数）
 
 {top_tags}
@@ -2158,6 +2195,83 @@ def main() -> int:
 引用本站内容请注明整理者「{cfg['title']}」并附原文链接；文献元数据来自 Crossref / OpenAlex，原文版权归原出版方，学术引用请以 DOI 指向原论文。
 """
         (SITE / "llms.txt").write_text(llms, encoding="utf-8")
+        # llms-en.txt：全英文 GEO 索引（/en/ 与 /en/about/ 的机器可读配套）。
+        # 只使用英文原始字段（title / authors / journal / abstract / keywords），
+        # 不含中文标题或中文摘要，保证整份文件为纯英文。
+        n_weekly_en = n_weekly
+        j_ct_en = Counter(str(p.get("journal") or "").strip() for p in items if (p.get("journal") or "").strip())
+        ty_ct_en = Counter(display_type(p) for p in items if display_type(p))
+        top_journals = " · ".join(f"{md_safe(j)} ({n})" for j, n in j_ct_en.most_common(12))
+        top_types = " · ".join(f"{md_safe(t)} ({n})" for t, n in ty_ct_en.most_common())
+        en_paper_lines = []
+        for p in items:
+            title = (p.get("title") or "").strip() or p.get("id")
+            j = (p.get("journal") or "—").strip()
+            yr = str(p.get("year") or "").strip()
+            ty = display_type(p)
+            doi = str(p.get("doi") or "").strip()
+            ab = re.sub(r"\s+", " ", str(p.get("abstract") or "")).strip()
+            if len(ab) > 260:
+                ab = ab[:260].rsplit(" ", 1)[0] + "…"
+            kw = ", ".join(str(k) for k in (p.get("keywords") or [])[:6])
+            meta = " · ".join(x for x in [f"{j} {yr}".strip(), ty, ("DOI: " + doi) if doi else ""] if x)
+            line = f"- [{md_safe(title)}]({base}/{p['id']}/) — {meta}"
+            if ab:
+                line += f". Abstract: {md_safe(ab)}"
+            if kw:
+                line += f" Keywords: {md_safe(kw)}."
+            en_paper_lines.append(line)
+        llms_en = f"""# MacroBiodiv — Macroecology & biodiversity literature index
+
+> A structured, weekly-curated literature index for macroecology and biodiversity research.
+> {len(items)} papers from {len(j_ct_en)} journals · {n_weekly_en} weekly digests · last updated {home_lastmod}.
+> Metadata comes from Crossref and OpenAlex; original titles, authors, journals and abstracts are in English.
+> English landing page: {base}/en/
+> English About page: {base}/en/about/
+> Interactive library (Chinese interface): {base}/
+> Machine-readable index: {base}/sitemap-en.xml · sibling Chinese index: {base}/llms.txt
+
+## English pages
+
+- [MacroBiodiv English home]({base}/en/): overview, recent English paper cards, browse by journal and article type
+- [About MacroBiodiv]({base}/en/about/): scope, paper selection, metadata sources, citation and copyright notes
+
+## Journals
+
+{top_journals}
+
+## Article types
+
+{top_types}
+
+## Papers ({len(items)})
+
+{chr(10).join(en_paper_lines)}
+
+## Using the interactive library
+
+- Library home: {base}/ — filter by tag, journal, article type and date; 30 per page.
+- Search: {base}/search/?q=<keyword> matches title, author, DOI, journal and abstract text.
+- Weekly digest: {base}/weekly/ — {n_weekly_en} curated issues archived by month.
+- Statistics: {base}/statistics/ — keyword, journal and year distributions.
+- Paper records: {base}/<id>/ — metadata, English abstract, citation export, BibTeX and DOI link.
+- Feed subscriptions: {base}/atom.xml and {base}/weekly.xml (Atom).
+- Interface labels and translated abstracts in the interactive library are currently in Chinese; filter links from this index pass the original values.
+
+## Citation and copyright
+
+- For scholarly citation, always cite the original paper via its DOI.
+- When citing curated content from this site, credit MacroBiodiv and link to the original paper.
+- Metadata comes from Crossref and OpenAlex; abstract text, figures and data remain the copyright of the original publishers.
+
+## Sibling sites
+
+- [zbhgis.com (English)](https://www.zbhgis.com/en) — tools and author profile for remote sensing, GIS, Python and Earth science
+- [Articles (English)](https://article.zbhgis.com/en/) — tutorials and notes on remote sensing, GIS and programming
+- [GeoSciPlot](https://geosciplot.zbhgis.com/en/) — Geoscience figure reference gallery
+- [HAN — Work](https://works.zbhgis.com/) — visual and interactive works
+"""
+        (SITE / "llms-en.txt").write_text(llms_en, encoding="utf-8")
         # 全文文件：每篇一段，字段顺序固定（题名 / 出处 / DOI / 作者 / 关键词 / 摘要），
         # 摘要不设截断——这一层的意义就是让引擎拿到可引用的原文
         blocks: list[str] = []
@@ -2376,6 +2490,9 @@ def main() -> int:
         d = SITE / p["id"]
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(build_detail(cfg, items, i), encoding="utf-8")
+
+    from build_en import build_en_pages
+    build_en_pages(cfg, items, weekly_index)
 
     precompress(SITE)
 
