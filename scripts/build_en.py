@@ -65,9 +65,30 @@ def _json_ld(obj: dict) -> str:
 _AUTHOR_EN = {
     "@type": "Person",
     "@id": "https://www.zbhgis.com/about#person",
-    "name": "zbhgis",
+    "name": "ZBHGIS",
+    "alternateName": "浩瀚地学",
     "url": "https://www.zbhgis.com/en/about",
-    "sameAs": ["https://github.com/zbhgis"],
+    "image": "https://www.zbhgis.com/avatar.jpg",
+    "description": "Independent developer and geospatial researcher building open browser tools for remote sensing, GIS, procedural graphics, and ecology.",
+    "knowsAbout": [
+        "Remote sensing", "GIS", "Python", "Java", "AI agents", "Geoscience",
+        "ENVI", "SNAP", "Sentinel", "Landsat", "ArcGIS", "ArcPy",
+        "Google Earth Engine", "MaxEnt", "Biodiversity", "Geospatial visualization",
+        "Machine learning", "Deep learning", "Next.js", "FastAPI",
+    ],
+    "sameAs": [
+        "https://github.com/zbhgis",
+        "https://zbhgis.github.io",
+        "https://zbhgis.blog.csdn.net",
+    ],
+    "owns": [
+        {"@type": "WebSite", "@id": "https://www.zbhgis.com/en#website", "name": "ZBHGIS", "url": "https://www.zbhgis.com/en"},
+        {"@type": "WebSite", "@id": "https://www.zbhgis.com/#website", "name": "浩瀚地学", "url": "https://www.zbhgis.com/"},
+        {"@type": "WebSite", "@id": "https://article.zbhgis.com/#website", "name": "ZBHGIS Articles", "url": "https://article.zbhgis.com/"},
+        {"@type": "WebSite", "@id": "https://geosciplot.zbhgis.com/#website", "name": "GeoSciPlot", "url": "https://geosciplot.zbhgis.com/"},
+        {"@type": "WebSite", "@id": "https://macrobiodiv.zbhgis.com/#website", "name": "MacroBiodiv", "url": "https://macrobiodiv.zbhgis.com/"},
+        {"@type": "WebSite", "@id": "https://works.zbhgis.com/#website", "name": "HAN — Work", "url": "https://works.zbhgis.com/"},
+    ],
 }
 
 _TYPE_FALLBACK = {
