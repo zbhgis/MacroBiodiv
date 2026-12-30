@@ -11,7 +11,8 @@
     ".toolbar", ".wk-quicknav", ".wk-group", ".wk-line",
     ".st-tile", ".st-card", ".st-filter", ".rscp > .rscp-sec",
     ".about-wrap > *", ".pbody .sec", ".pbody .a-end", ".pbody .pager",
-    ".wk-main article > *:not(.wk-h1)", ".pgbar", "footer.site"
+    ".wk-main article > *:not(.wk-h1)", ".pgbar", "footer.site",
+    ".en-sec-head", ".en-subhead", ".en-chips", ".en-paper", ".en-feature", ".en-updated"
   ].join(",");
 
   function init() {

@@ -176,6 +176,7 @@ def _en_shell(cfg: dict, en: dict, *, title: str, desc: str, path: str, body: st
     favicon = f'/assets/favicon.png?v={asset_ver("favicon.png")}'
     css = f'/assets/style.css?v={asset_ver("style.css")}'
     img_fb = f'/assets/img-fallback.js?v={asset_ver("img-fallback.js")}'
+    motion = f'/assets/motion.js?v={asset_ver("motion.js")}'
     home_attr = ' data-active="true" aria-current="page"' if active == "home" else ' data-active="false"'
     about_attr = ' data-active="true" aria-current="page"' if active == "about" else ' data-active="false"'
     more_items = (
@@ -295,10 +296,25 @@ def _en_shell(cfg: dict, en: dict, *, title: str, desc: str, path: str, body: st
 {body}
 {footer}
 </div>
+<script defer src="{motion}"></script>
 {script}
 </body>
 </html>
 """
+
+
+def _fx_ticker(pairs: list[tuple[str, int]], head: str = "INDEX / TOP JOURNALS") -> str:
+    """Decorative index marquee for the English landing page (aria-hidden, not indexed)."""
+    if not pairs:
+        return ""
+    cells = "".join(
+        f'<span class="fx-ticker-item">{esc(label)}<i>{count}</i></span>'
+        f'<span class="fx-ticker-dot" aria-hidden="true"></span>'
+        for label, count in pairs
+    )
+    group = f'<span class="fx-ticker-group">{cells}</span>'
+    return (f'<div class="fx-ticker" aria-hidden="true"><span class="fx-ticker-head">{esc(head)}</span>'
+            f'<div class="fx-ticker-view"><div class="fx-ticker-track">{group}{group}</div></div></div>\n')
 
 
 def build_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None) -> str:
@@ -375,6 +391,7 @@ def build_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None) ->
   <p style="margin:14px 0 0;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint)">{esc(home["updated"])} {esc(latest)}</p>
 </header>
 
+{_fx_ticker(journal_ct.most_common(8), "INDEX / TOP JOURNALS")}
 <section class="en-section" id="papers" aria-labelledby="recent-h">
   <div class="en-sec-head">
     <div><h2 id="recent-h">{esc(home["recent_title"])}</h2></div>

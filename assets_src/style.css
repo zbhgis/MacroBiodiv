@@ -951,7 +951,7 @@ footer.site a:hover{color:var(--accent)}
 .en-page .en-hero{max-width:920px;padding-top:72px}
 .en-page .en-hero .home-title{display:flex;align-items:center;gap:14px;margin:10px 0 0;font-size:clamp(34px,5.2vw,58px);line-height:1.08;letter-spacing:-.035em;font-weight:650}
 .en-page .en-hero .home-title .logo{width:clamp(46px,6vw,68px);height:clamp(46px,6vw,68px);border-radius:50%;box-shadow:0 0 0 1px var(--line2);object-fit:cover}
-.en-page .en-hero .lede{max-width:780px;margin-top:20px;font-size:clamp(16px,1.7vw,19px);line-height:1.72;color:var(--dim)}
+.en-page .en-hero .lede{max-width:780px;margin-top:20px;font-size:clamp(calc(16px * var(--fs-scale, 1)), calc(1.7vw * var(--fs-scale, 1)), calc(19px * var(--fs-scale, 1)));line-height:1.72;color:var(--dim)}
 .en-page .en-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .en-page .en-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text);font-size:var(--fs-sm);font-weight:560;line-height:1.4;transition:border-color .16s,background-color .16s,color .16s,transform .16s}
 .en-page .en-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
@@ -1018,4 +1018,16 @@ footer.site a:hover{color:var(--accent)}
 }
 @media (prefers-reduced-motion:reduce){
   .en-page .en-btn{transition:none}
+}
+
+/* ── English landing motion parity (2026-12-31) ───────────────────────── */
+.en-page .en-feature{transition:transform .38s cubic-bezier(.22,.61,.36,1),border-color .25s ease,box-shadow .38s cubic-bezier(.22,.61,.36,1),background-color .25s ease}
+.en-page .en-feature:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 46%,var(--line2));box-shadow:0 20px 44px -28px rgba(0,0,0,.55)}
+:root[data-theme=light] .en-page .en-feature:hover{box-shadow:0 18px 36px -26px rgba(72,48,24,.28)}
+.en-page .en-chip{transition:transform .28s cubic-bezier(.22,.61,.36,1),border-color .22s ease,background-color .22s ease,color .22s ease}
+.en-page .en-chip:hover{transform:translateY(-1px)}
+.en-page .en-section{scroll-margin-top:64px}
+@media (prefers-reduced-motion: reduce){
+  .en-page .en-feature,.en-page .en-chip{transition:none}
+  .en-page .en-feature:hover,.en-page .en-chip:hover{transform:none}
 }
