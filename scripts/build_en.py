@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections import Counter
 import hashlib
+import html
 import json
 import re
 import time
@@ -66,7 +67,7 @@ _AUTHOR_EN = {
     "@type": "Person",
     "@id": "https://www.zbhgis.com/about#person",
     "name": "ZBHGIS",
-    "alternateName": "浩瀚地学",
+    "alternateName": "ZBHGIS Geoscience",
     "url": "https://www.zbhgis.com/en/about",
     "image": "https://www.zbhgis.com/avatar.jpg",
     "description": "Independent developer and geospatial researcher building open browser tools for remote sensing, GIS, procedural graphics, and ecology.",
@@ -83,7 +84,7 @@ _AUTHOR_EN = {
     ],
     "owns": [
         {"@type": "WebSite", "@id": "https://www.zbhgis.com/en#website", "name": "ZBHGIS", "url": "https://www.zbhgis.com/en"},
-        {"@type": "WebSite", "@id": "https://www.zbhgis.com/#website", "name": "浩瀚地学", "url": "https://www.zbhgis.com/"},
+        {"@type": "WebSite", "@id": "https://www.zbhgis.com/#website", "name": "ZBHGIS", "url": "https://www.zbhgis.com/"},
         {"@type": "WebSite", "@id": "https://article.zbhgis.com/#website", "name": "ZBHGIS Articles", "url": "https://article.zbhgis.com/"},
         {"@type": "WebSite", "@id": "https://geosciplot.zbhgis.com/#website", "name": "GeoSciPlot", "url": "https://geosciplot.zbhgis.com/"},
         {"@type": "WebSite", "@id": "https://macrobiodiv.zbhgis.com/#website", "name": "MacroBiodiv", "url": "https://macrobiodiv.zbhgis.com/"},
@@ -158,12 +159,18 @@ def _icon(name: str) -> str:
 
 
 def _en_shell(cfg: dict, en: dict, *, title: str, desc: str, path: str, body: str,
-              active: str = "", head_extra: str = "") -> str:
+              active: str = "", head_extra: str = "", zh_path: str = "",
+              body_class: str = "en-page", scripts: str = "",
+              og_image: str = "", og_image_alt: str = "", og_type: str = "website",
+              og_image_dims: tuple[int, int] | None = None,
+              robots: str = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+              canonical: bool = True) -> str:
     base = _base(cfg)
     nav = en["nav"]
     site = en["site"]
     url = base + path
-    zh_path = {"/en/": "/", "/en/about/": "/about/"}.get(path, "")
+    zh_path = zh_path or {"/en/": "/", "/en/about/": "/about/", "/en/weekly/": "/weekly/"}.get(path, "")
+    zh_href = zh_path or "/"
     alternates = ""
     if zh_path:
         alternates = (
@@ -172,12 +179,22 @@ def _en_shell(cfg: dict, en: dict, *, title: str, desc: str, path: str, body: st
             f'\n<link rel="alternate" hreflang="x-default" href="{esc(base + zh_path)}">'
         )
     logo = f'{base}/assets/logo.png?v={asset_ver("logo.png")}'
+    og_img = og_image or logo
+    og_img_alt = og_image_alt or title
+    og_dims = ""
+    if og_image_dims and og_image_dims[0] and og_image_dims[1]:
+        og_dims = (f'\n<meta property="og:image:width" content="{int(og_image_dims[0])}">'
+                   f'\n<meta property="og:image:height" content="{int(og_image_dims[1])}">')
+    locale_alt = '\n<meta property="og:locale:alternate" content="zh_CN">' if zh_path else ""
+    canonical_tag = f'<link rel="canonical" href="{esc(url)}">' if canonical else ""
     logo_sm = f'/assets/logo-sm.png?v={asset_ver("logo-sm.png")}'
     favicon = f'/assets/favicon.png?v={asset_ver("favicon.png")}'
     css = f'/assets/style.css?v={asset_ver("style.css")}'
     img_fb = f'/assets/img-fallback.js?v={asset_ver("img-fallback.js")}'
     motion = f'/assets/motion.js?v={asset_ver("motion.js")}'
     home_attr = ' data-active="true" aria-current="page"' if active == "home" else ' data-active="false"'
+    lib_attr = ' data-active="true" aria-current="page"' if active in ("library", "paper") else ' data-active="false"'
+    weekly_attr = ' data-active="true" aria-current="page"' if active in ("weekly", "week") else ' data-active="false"'
     about_attr = ' data-active="true" aria-current="page"' if active == "about" else ' data-active="false"'
     more_items = (
         f'<li><a href="https://www.zbhgis.com/en" target="_blank" rel="noopener">{_icon("home")}{esc(nav["more_main"])}</a></li>'
@@ -191,17 +208,21 @@ def _en_shell(cfg: dict, en: dict, *, title: str, desc: str, path: str, body: st
 <a class="mnav-brand" href="/en/" title="{esc(site["title"])} — {esc(site["subtitle"])}" aria-label="{esc(site["title"])} home"><img src="{esc(logo_sm)}" alt="" width="26" height="26">{esc(site["title"])}</a>
 <ul class="mnav-links">
 <li><a class="mnav-link"{home_attr} href="/en/">{esc(nav["home"])}</a></li>
+<li><a class="mnav-link"{lib_attr} href="/en/papers/">{esc(nav.get("library", "Library"))}</a></li>
+<li><a class="mnav-link"{weekly_attr} href="/en/weekly/">{esc(nav.get("weekly", "Weekly"))}</a></li>
 <li><a class="mnav-link"{about_attr} href="/en/about/">{esc(nav["about"])}</a></li>
 <li><a class="mnav-link" href="https://www.zbhgis.com/en" target="_blank" rel="noopener">{esc(nav["main"])}</a></li>
-<li><a class="mnav-link" href="/" hreflang="zh-CN" lang="zh-CN">{esc(nav["language_zh"])}</a></li>
+<li><a class="mnav-link" href="{esc(zh_href)}" hreflang="zh-CN" lang="zh-CN">{esc(nav["language_zh"])}</a></li>
 <li class="mnav-more" data-open="false"><button type="button" class="mnav-link mnav-more-trigger" aria-haspopup="true" aria-expanded="false">{esc(nav["more"])}<svg class="mnav-more-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button><ul class="mnav-dd mnav-more-dd">{more_items}</ul></li>
 </ul>
 <details class="mnav-m">
 <summary class="mnav-icon" title="{esc(nav["menu"])}" aria-label="{esc(nav["menu"])}">{_icon("menu")}</summary>
 <ul class="mnav-dd">
 <li><a href="/en/">{esc(nav["home"])}</a></li>
+<li><a href="/en/papers/">{esc(nav.get("library", "Library"))}</a></li>
+<li><a href="/en/weekly/">{esc(nav.get("weekly", "Weekly"))}</a></li>
 <li><a href="/en/about/">{esc(nav["about"])}</a></li>
-<li><a href="/" hreflang="zh-CN" lang="zh-CN">{esc(nav["language_zh"])}</a></li>
+<li><a href="{esc(zh_href)}" hreflang="zh-CN" lang="zh-CN">{esc(nav["language_zh"])}</a></li>
 <li class="mnav-dd-sep" role="separator"></li>
 <li><a href="https://www.zbhgis.com/en" target="_blank" rel="noopener">{esc(nav["more_main"])}</a></li>
 <li><a href="https://article.zbhgis.com/en/" target="_blank" rel="noopener">{esc(nav["more_articles"])}</a></li>
@@ -264,20 +285,21 @@ def _en_shell(cfg: dict, en: dict, *, title: str, desc: str, path: str, body: st
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<link rel="canonical" href="{esc(url)}">{alternates}
+<meta name="robots" content="{esc(robots)}">
+{canonical_tag}{alternates}
 <meta property="og:site_name" content="{esc(site["title"])}">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:type" content="{esc(og_type)}">
+<meta property="og:locale" content="en_US">{locale_alt}
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{esc(url)}">
-<meta property="og:image" content="{esc(logo)}">
+<meta property="og:image" content="{esc(og_img)}">{og_dims}
+<meta property="og:image:alt" content="{esc(og_img_alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{esc(logo)}">
+<meta name="twitter:image" content="{esc(og_img)}">
+<meta name="twitter:image:alt" content="{esc(og_img_alt)}">
 <link rel="alternate" type="text/plain" href="{base}/llms-en.txt" title="llms-en.txt">
 <link rel="alternate" type="text/plain" href="{base}/llms.txt" title="llms.txt">
 <link rel="alternate" type="text/plain" href="{base}/llms-full.txt" title="llms-full.txt">
@@ -289,7 +311,7 @@ def _en_shell(cfg: dict, en: dict, *, title: str, desc: str, path: str, body: st
 <script src="{esc(img_fb)}"></script>
 {head_extra}
 </head>
-<body class="en-page">
+<body class="{esc(body_class)}">
 {header}
 {fab}
 <div class="wrap" id="main" tabindex="-1">
@@ -297,6 +319,7 @@ def _en_shell(cfg: dict, en: dict, *, title: str, desc: str, path: str, body: st
 {footer}
 </div>
 <script defer src="{motion}"></script>
+{scripts}
 {script}
 </body>
 </html>
@@ -355,7 +378,7 @@ def build_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None) ->
                     if doi else "")
         meta = " · ".join(x for x in [str(p.get("year") or ""), str(p.get("published") or "")] if x)
         cards.append(
-            f'<article class="en-paper"><a class="card" href="/{esc(p["id"])}/" title="{esc(title)}">'
+            f'<article class="en-paper"><a class="card" href="/en/paper/{esc(p["id"])}/" title="{esc(title)}">'
             f'{cov_html}<span class="c-cap"><span class="c-meta">{ty_html}'
             f'<span class="c-j" title="{esc(journal)}">{esc(badge)}</span></span>'
             f'<span class="c-t">{esc(title)}</span>'
@@ -367,7 +390,7 @@ def build_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None) ->
     def chips(counter: Counter, kind: str) -> str:
         vals = sorted(counter.items(), key=lambda kv: (-kv[1], str(kv[0])))
         return "".join(
-            f'<a class="en-chip" href="/?{kind}={esc(quote(str(label), safe=""))}">{esc(str(label))}<b>{n}</b></a>'
+            f'<a class="en-chip" href="/en/papers/?{kind}={esc(quote(str(label), safe=""))}">{esc(str(label))}<b>{n}</b></a>'
             for label, n in vals
         )
 
@@ -379,8 +402,9 @@ def build_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None) ->
   <h1 class="home-title"><img class="logo" src="/assets/logo-sm.png?v={asset_ver('logo-sm.png')}" alt="MacroBiodiv logo">{esc(site["title"])}</h1>
   <p class="lede">{esc(home["lede"])}</p>
   <div class="en-actions">
-    <a class="en-btn primary" href="/">{esc(home["cta_primary"])}<span class="arr">→</span></a>
+    <a class="en-btn primary" href="/en/papers/">{esc(home["cta_primary"])}<span class="arr">→</span></a>
     <a class="en-btn" href="/en/about/">{esc(home["cta_secondary"])}<span class="arr">→</span></a>
+    <a class="en-btn" href="/en/statistics/">Library Statistics<span class="arr">→</span></a>
   </div>
   <ul class="en-stats">
     <li><b>{len(items)}</b><span>{esc(home["stat_1_label"])}</span></li>
@@ -400,7 +424,7 @@ def build_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None) ->
   <div class="en-papers">
 {paper_grid}
   </div>
-  <p style="margin:22px 0 0"><a class="en-sec-link" href="/">{esc(home["recent_link"])}</a></p>
+  <p style="margin:22px 0 0"><a class="en-sec-link" href="/en/papers/">{esc(home["recent_link"])}</a></p>
 </section>
 
 <section class="en-section" id="browse" aria-labelledby="browse-h">
@@ -457,7 +481,7 @@ def build_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None) ->
             "itemListElement": [
                 {"@type": "ListItem", "position": i + 1,
                  "name": (p.get("title") or "").strip() or p.get("id"),
-                 "url": f"{base}/{p['id']}/"}
+                 "url": f"{base}/en/paper/{p['id']}/"}
                 for i, p in enumerate(ordered)
             ],
         },
@@ -513,11 +537,614 @@ def build_about(cfg: dict) -> str:
                      active="about", head_extra=_json_ld(ld_about) + _json_ld(ld_bc))
 
 
+def build_stats_en(cfg: dict, items: list[dict]) -> str:
+    """Static English statistics overview (/en/statistics/), no Chinese copy."""
+    en = load_en()
+    base = _base(cfg)
+    journal_ct = Counter(str(p.get("journal") or "").strip() for p in items if (p.get("journal") or "").strip())
+    type_ct = Counter(_display_type(p) for p in items if _display_type(p))
+    year_ct = Counter(str(p.get("year") or "").strip() for p in items if str(p.get("year") or "").strip())
+    kw_ct = Counter(str(k).strip() for p in items for k in (p.get("keywords") or []) if str(k).strip())
+    weekly_dir = ROOT / "content" / "en" / "weekly"
+    n_weekly = len(list(weekly_dir.glob("*.md"))) if weekly_dir.is_dir() else 0
+
+    def chips(items_, param, top=None, sort_counts=True):
+        rows = sorted(items_, key=lambda kv: (-kv[1] if sort_counts else str(kv[0]).lower()))
+        if top:
+            rows = rows[:top]
+        return "".join(
+            f'<a class="en-chip" href="/en/papers/?{param}={esc(quote(str(k), safe=""))}">'
+            f'{esc(str(k))}<b>{v}</b></a>' for k, v in rows
+        )
+
+    year_rows = sorted(year_ct.items(), key=lambda kv: kv[0], reverse=True)
+    year_html = "".join(
+        f'<span class="en-chip" style="cursor:default">{esc(y)}<b>{n}</b></span>' for y, n in year_rows
+    )
+    body = f"""<header class="site en-hero">
+  <p class="kicker">MACROBIODIV · STATISTICS</p>
+  <h1 class="spage-title">Library Statistics</h1>
+  <p class="lede">A statistical overview of the MacroBiodiv corpus: {len(items)} papers, {len(journal_ct)} journals, {len(year_ct)} publication years and {len(kw_ct)} keywords.</p>
+</header>
+
+<section class="en-section" aria-labelledby="st-overview">
+  <div class="en-sec-head"><div><h2 id="st-overview">Overview</h2></div>
+    <p>All figures are computed from the current English paper metadata at build time.</p></div>
+  <div class="st-hero">
+    <div class="st-tile st-tc1"><b>{len(items)}</b><span>papers</span></div>
+    <div class="st-tile st-tc2"><b>{len(journal_ct)}</b><span>journals</span></div>
+    <div class="st-tile st-tc3"><b>{len(kw_ct)}</b><span>keywords</span></div>
+    <div class="st-tile st-tc4"><b>{n_weekly}</b><span>weekly issues</span></div>
+  </div>
+</section>
+
+<section class="en-section" aria-labelledby="st-journals">
+  <div class="en-sec-head"><div><h2 id="st-journals">Top journals</h2></div>
+    <p>Click a journal to filter the English library.</p></div>
+  <div class="en-chips">{chips(journal_ct.items(), "journal", top=15)}</div>
+</section>
+
+<section class="en-section" aria-labelledby="st-types">
+  <div class="en-sec-head"><div><h2 id="st-types">Article types</h2></div></div>
+  <div class="en-chips">{chips(type_ct.items(), "type")}</div>
+</section>
+
+<section class="en-section" aria-labelledby="st-years">
+  <div class="en-sec-head"><div><h2 id="st-years">Publication years</h2></div></div>
+  <div class="en-chips">{year_html}</div>
+</section>
+
+<section class="en-section" aria-labelledby="st-keywords">
+  <div class="en-sec-head"><div><h2 id="st-keywords">Frequent keywords</h2></div>
+    <p>Top keywords assigned by the source databases.</p></div>
+  <div class="en-chips">{chips(kw_ct.items(), "q", top=40, sort_counts=True)}</div>
+</section>
+
+<p class="en-source-note">Looking for a specific paper? <a href="/en/papers/">Search the English library</a> or browse the <a href="/en/weekly/">weekly digest archive</a>.</p>"""
+    ld = {
+        "@context": "https://schema.org", "@type": "WebPage",
+        "@id": base + "/en/statistics/#webpage", "url": base + "/en/statistics/",
+        "name": "Library Statistics — MacroBiodiv",
+        "description": f"Statistics for {len(items)} macroecology and biodiversity papers: journals, article types, years and keywords.",
+        "inLanguage": "en",
+        "isPartOf": {"@type": "WebSite", "@id": base + "/#website", "name": cfg["title"], "url": base + "/"},
+    }
+    bc = {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "MacroBiodiv", "item": base + "/en/"},
+            {"@type": "ListItem", "position": 2, "name": "Statistics", "item": base + "/en/statistics/"},
+        ],
+    }
+    return _en_shell(cfg, en, title="Library Statistics — Macroecology & Biodiversity Literature | MacroBiodiv",
+                     desc=f"Statistics for {len(items)} macroecology and biodiversity papers: journals, article types, years and keywords.",
+                     path="/en/statistics/", body=body, active="stats",
+                     zh_path="/statistics/", head_extra=_json_ld(ld) + _json_ld(bc))
+
+
+def build_search_en(cfg: dict) -> str:
+    """English full-library search page (/en/search/), noindex like /search/."""
+    en = load_en()
+    body = """<header class="site en-hero">
+  <p class="kicker">MACROBIODIV · SEARCH</p>
+  <h1 class="spage-title">Search the Library</h1>
+  <p class="lede">Search all 421 English-indexed papers by title, author, journal, article type, year or DOI.</p>
+</header>
+<section class="en-section" aria-label="Library search">
+  <form class="en-search-form" role="search" onsubmit="return false">
+    <label class="sr-only" for="enSearchQ">Search papers</label>
+    <input id="enSearchQ" class="search" type="search" placeholder="Search title, author, journal, DOI…" autocomplete="off">
+  </form>
+  <p class="en-lib-count" id="enSearchCount" aria-live="polite">Start typing to search the library.</p>
+  <div class="en-record-grid" id="enSearchResults"></div>
+</section>
+<script src="/assets/papers-data.js?v=__V__"></script>
+<script>
+(function(){
+  var data = Array.isArray(window.MBD_DATA) ? window.MBD_DATA : [];
+  var q = document.getElementById('enSearchQ');
+  var count = document.getElementById('enSearchCount');
+  var box = document.getElementById('enSearchResults');
+  if (!q || !box || !data.length) return;
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function run(){
+    var terms = q.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);
+    var hits = terms.length ? data.filter(function(p){
+      var hay = [p.te, p.t || '', p.a, p.j, p.pt, p.y, p.doi].join(' ').toLowerCase();
+      return terms.every(function(t){ return hay.indexOf(t) >= 0; });
+    }) : [];
+    if (!terms.length) { count.textContent = 'Start typing to search the library.'; box.innerHTML = ''; return; }
+    count.textContent = hits.length + ' result' + (hits.length === 1 ? '' : 's');
+    box.innerHTML = hits.slice(0, 60).map(function(p){
+      return '<a class="en-record" href="/en/paper/' + encodeURIComponent(p.id) + '/">' +
+        '<p class="en-record-meta">' + esc(p.j || '') + ' · ' + esc(p.y || '') + ' · ' + esc(p.pt || '') + '</p>' +
+        '<h3>' + esc(p.te || p.t || '') + '</h3>' +
+        '<p class="en-record-authors">' + esc(p.a || '') + '</p></a>';
+    }).join('') + (hits.length > 60 ? '<p class="en-source-note">Showing the first 60 results; refine your query to narrow them down.</p>' : '');
+  }
+  q.addEventListener('input', run);
+  run();
+})();
+</script>"""
+    body = body.replace("__V__", asset_ver("papers-data.js"))
+    return _en_shell(cfg, en, title="Search — MacroBiodiv",
+                     desc="Search all macroecology and biodiversity papers in the English MacroBiodiv library.",
+                     path="/en/search/", body=body, active="library",
+                     robots="noindex, follow", canonical=False)
+
+
+def _library_card(p: dict) -> str:
+    """Server-rendered fallback card for the English library (same markup as JS cards)."""
+    title = (p.get("title") or "").strip() or p.get("id", "")
+    journal = (p.get("journal") or "").strip()
+    badge = _journal_badge(p)
+    ty = _display_type(p)
+    ty_html = f'<span class="c-ty" title="{esc(ty)}">{esc(ty)}</span>' if ty else ""
+    ctb = (p.get("cover_thumb") or "").strip()
+    cov = _cover_src(p)
+    ctw, cth = int(p.get("cover_thumb_w") or 0), int(p.get("cover_thumb_h") or 0)
+    if ctb:
+        dims = f' width="{ctw}" height="{cth}"' if ctw and cth else ""
+        cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(ctb)}" data-full="{esc(cov)}"{dims} '
+                    f'alt="{esc(title)} — cover" loading="lazy"></span>')
+    elif cov:
+        cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(cov)}" '
+                    f'alt="{esc(title)} — cover" loading="lazy"></span>')
+    else:
+        cov_html = f'<span class="c-ph">{esc(badge)}</span>'
+    authors = _authors_preview(p.get("authors") or [])
+    doi = str(p.get("doi") or "").strip()
+    doi_link = (f'<a href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener">DOI ↗</a>'
+                if doi else "")
+    meta = " · ".join(x for x in [str(p.get("year") or ""), str(p.get("published") or "")] if x)
+    return (
+        f'<article class="en-paper"><a class="card" href="/en/paper/{esc(p["id"])}/" title="{esc(title)}">'
+        f'{cov_html}<span class="c-cap"><span class="c-meta">{ty_html}'
+        f'<span class="c-j" title="{esc(journal)}">{esc(badge)}</span></span>'
+        f'<span class="c-t">{esc(title)}</span>'
+        + (f'<span class="c-authors">{esc(authors)}</span>' if authors else "")
+        + f'</span></a><div class="en-paper-meta"><span>{esc(meta)}</span>{doi_link}</div></article>'
+    )
+
+
+def build_library(cfg: dict, items: list[dict]) -> str:
+    en = load_en()
+    site = en["site"]
+    lib = en["library"]
+    base = _base(cfg)
+    ordered = sorted(items, key=lambda p: (str(p.get("published") or p.get("year") or ""),
+                                           str(p.get("id") or "")), reverse=True)
+    initial = "\n".join(_library_card(p) for p in ordered[:24])
+    body = f"""<header class="site en-lib-hero">
+  <p class="kicker">{esc(lib["kicker"])}</p>
+  <h1 class="spage-title">{esc(lib["title"])}</h1>
+  <p class="lede">{esc(lib["lede"])}</p>
+</header>
+<section class="en-lib" aria-labelledby="en-lib-tools-title">
+  <h2 id="en-lib-tools-title" class="skip">{esc(lib["search"])}</h2>
+  <div class="en-lib-tools" role="search">
+    <div class="en-field en-field-q"><label for="enPaperSearch">{esc(lib["search"])}</label>
+      <input id="enPaperSearch" type="search" placeholder="{esc(lib["search_placeholder"])}" autocomplete="off" spellcheck="false"></div>
+    <div class="en-field"><label for="enPaperJournal">{esc(lib["journal"])}</label><select id="enPaperJournal"><option value="">{esc(lib["all"])}</option></select></div>
+    <div class="en-field"><label for="enPaperType">{esc(lib["type"])}</label><select id="enPaperType"><option value="">{esc(lib["all"])}</option></select></div>
+    <div class="en-field"><label for="enPaperYear">{esc(lib["year"])}</label><select id="enPaperYear"><option value="">{esc(lib["all"])}</option></select></div>
+    <div class="en-field"><label for="enPaperSort">{esc(lib["sort"])}</label><select id="enPaperSort">
+      <option value="newest">{esc(lib["newest"])}</option><option value="oldest">{esc(lib["oldest"])}</option>
+      <option value="title_az">{esc(lib["title_az"])}</option><option value="journal_az">{esc(lib["journal_az"])}</option>
+      <option value="random">{esc(lib["random"])}</option></select></div>
+    <button type="button" id="enPaperReset" class="en-btn en-lib-reset">{esc(lib["reset"])}</button>
+  </div>
+  <p class="en-lib-count" id="enPaperCount" aria-live="polite">{len(items)} {esc(lib["results"])}</p>
+  <div id="enPaperGrid" class="en-papers en-lib-grid">{initial}</div>
+  <nav id="enPaperPager" class="en-pager" aria-label="Pagination"></nav>
+  <p class="en-source-note">{esc(en["paper"]["source_note"])}</p>
+</section>"""
+    ld_col = {
+        "@context": "https://schema.org", "@type": "CollectionPage",
+        "@id": base + "/en/papers/#page",
+        "name": "MacroBiodiv — English paper library",
+        "description": site["home_description"],
+        "url": base + "/en/papers/",
+        "inLanguage": "en",
+        "isPartOf": {"@type": "WebSite", "@id": base + "/#website", "name": "MacroBiodiv", "url": base + "/"},
+        "mainEntity": {
+            "@type": "ItemList", "name": "All papers in MacroBiodiv (English)",
+            "numberOfItems": len(ordered),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1,
+                 "name": (p.get("title") or "").strip() or p.get("id"),
+                 "url": f"{base}/en/paper/{p['id']}/"}
+                for i, p in enumerate(ordered)
+            ],
+        },
+    }
+    ld_bc = {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "MacroBiodiv", "item": base + "/en/"},
+            {"@type": "ListItem", "position": 2, "name": "Library", "item": base + "/en/papers/"},
+        ],
+    }
+    cfg_json = json.dumps({"library": lib}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    scripts = (
+        f'<script>window.MBD_EN = {cfg_json};</script>\n'
+        f'<script src="/assets/papers-data.js?v={asset_ver("papers-data.js")}"></script>\n'
+        f'<script defer src="/assets/en-papers.js?v={asset_ver("en-papers.js")}"></script>'
+    )
+    return _en_shell(cfg, en,
+                     title=f'Paper Library — Macroecology & Biodiversity Literature | {site["title"]}',
+                     desc=lib["lede"], path="/en/papers/", body=body, active="library",
+                     head_extra=_json_ld(ld_col) + _json_ld(ld_bc), scripts=scripts)
+
+
+def _paper_desc(p: dict) -> str:
+    title = (p.get("title") or "").strip()
+    ab = re.sub(r"\s+", " ", str(p.get("abstract") or "")).strip()
+    if ab:
+        return ab[:155].rsplit(" ", 1)[0] + "…" if len(ab) > 155 else ab
+    bits = [title]
+    if p.get("journal"):
+        bits.append(str(p["journal"]).strip())
+    if p.get("year"):
+        bits.append(str(p["year"]))
+    return " — ".join(bits) + " — MacroBiodiv English record"
+
+
+def _paper_citation_html(p: dict, url: str, lang: str) -> str:
+    """Highwire/Google Scholar citation meta tags for a paper record."""
+    title = (p.get("title") or "").strip()
+    authors = [str(a).strip() for a in (p.get("authors") or []) if str(a).strip()]
+    rows: list[tuple[str, str]] = [("citation_title", title)]
+    rows += [("citation_author", a) for a in authors]
+    journal = (p.get("journal") or "").strip()
+    if journal:
+        rows.append(("citation_journal_title", journal))
+    pub = str(p.get("published") or p.get("year") or "").strip()
+    if pub:
+        rows.append(("citation_publication_date", pub[:10].replace("-", "/")))
+    doi = str(p.get("doi") or "").strip()
+    if doi:
+        rows.append(("citation_doi", doi))
+    ab = re.sub(r"\s+", " ", str(p.get("abstract") or "")).strip()
+    if ab:
+        rows.append(("citation_abstract", ab))
+    rows += [("citation_fulltext_html_url", url), ("citation_language", lang)]
+    return "\n".join(f'<meta name="{esc(k)}" content="{esc(v)}">' for k, v in rows if v)
+
+
+def build_paper_detail(cfg: dict, p: dict) -> str:
+    en = load_en()
+    site = en["site"]
+    paper = en["paper"]
+    base = _base(cfg)
+    pid = str(p["id"])
+    title = (p.get("title") or "").strip() or pid
+    journal = (p.get("journal") or "").strip()
+    badge = _journal_badge(p)
+    ty = _display_type(p)
+    year = str(p.get("year") or "").strip()
+    authors = [str(a).strip() for a in (p.get("authors") or []) if str(a).strip()]
+    authors_text = ", ".join(authors)
+    abstract = re.sub(r"\s+", " ", str(p.get("abstract") or "")).strip()
+    keywords = [str(k).strip() for k in (p.get("keywords") or []) if str(k).strip()]
+    doi = str(p.get("doi") or "").strip()
+    cov = _cover_src(p)
+    cover_abs = cov if cov.startswith(("http://", "https://")) else (base + cov if cov else "")
+    pub = str(p.get("published") or "").strip()
+    online = str(p.get("published_online") or "").strip()
+    added = str(p.get("added") or "").strip()
+    volume = str(p.get("volume") or "").strip()
+    issue = str(p.get("issue") or "").strip()
+    pages = str(p.get("pages") or "").strip()
+    vol_issue = " / ".join(x for x in [volume, issue] if x)
+    cite_year = f" ({year})." if year else "."
+    citation = f"{authors_text or '—'}{cite_year} {title}. {journal or '—'}." + (f" https://doi.org/{doi}" if doi else "")
+
+    meta_rows = []
+    def row(label, val, raw=False):
+        if not val:
+            return
+        meta_rows.append(f'<div class="en-meta-row"><dt>{esc(label)}</dt><dd>{val if raw else esc(val)}</dd></div>')
+    row(paper["journal"], journal)
+    row(paper["type"], ty)
+    row(paper["published"], pub)
+    row(paper["online"], online)
+    row(paper["added"], added)
+    row(paper["volume"], vol_issue)
+    row(paper["pages"], pages)
+    row(paper["doi"], f'<a href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener">{esc(doi)} ↗</a>' if doi else "", raw=True)
+
+    kw_html = "".join(f'<span class="en-kw">{esc(k)}</span>' for k in keywords)
+    cover_html = (f'<figure class="en-record-cover"><img src="{esc(cov)}" alt="{esc(title)} — cover or graphical abstract" loading="eager">'
+                  f'<figcaption>{esc(badge)} · {esc(journal)}</figcaption></figure>') if cov else ""
+    actions = []
+    if doi:
+        actions.append(f'<a class="en-btn primary" href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener">{esc(paper["open_doi"])}</a>')
+    actions.append(f'<a class="en-btn" href="{esc("/en/papers/?journal=" + quote(journal, safe=""))}">{esc(paper["more_journal"])}</a>')
+    actions.append(f'<a class="en-btn" href="/en/papers/">{esc(paper["back"])}</a>')
+
+    body = f"""<article class="en-record">
+  <header class="en-record-head">
+    <p class="kicker">{esc(paper["kicker"])}</p>
+    <p class="en-record-back"><a href="/en/papers/">{esc(paper["back"])}</a></p>
+    <h1>{esc(title)}</h1>
+    <p class="en-record-authors">{esc(authors_text)}</p>
+    <p class="en-record-meta"><span class="c-ty">{esc(ty)}</span><span>{esc(journal)}</span><span>{esc(year)}</span></p>
+    <div class="en-actions">{''.join(actions)}</div>
+  </header>
+  <div class="en-record-grid">
+    {cover_html}
+    <div class="en-record-body">
+      <section class="en-record-sec"><h2>{esc(paper["abstract"])}</h2>
+        <p class="en-abstract">{esc(abstract or paper["no_abstract"])}</p></section>
+      {f'<section class="en-record-sec"><h2>{esc(paper["keywords"])}</h2><div class="en-kws">{kw_html}</div></section>' if kw_html else ''}
+      <section class="en-record-sec"><h2>{esc(paper["metadata"])}</h2><dl class="en-meta">{''.join(meta_rows)}</dl></section>
+      <section class="en-record-sec"><h2>{esc(paper["citation"])}</h2><p class="en-citation">{esc(citation)}</p></section>
+      <p class="en-source-note">{esc(paper["source_note"])}</p>
+    </div>
+  </div>
+</article>"""
+
+    ld_article = {
+        "@context": "https://schema.org", "@type": "ScholarlyArticle",
+        "headline": title, "name": title,
+        "url": f"{base}/en/paper/{pid}/",
+        "inLanguage": "en",
+        "mainEntityOfPage": f"{base}/en/paper/{pid}/",
+        "author": [{"@type": "Person", "name": a} for a in authors] or None,
+        "datePublished": pub or year or None,
+        "isPartOf": {"@type": "Periodical", "name": journal} if journal else None,
+        "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": doi} if doi else None,
+        "sameAs": f"https://doi.org/{doi}" if doi else None,
+        "image": cover_abs or None,
+        "description": abstract or None,
+        "publisher": _AUTHOR_EN,
+    }
+    ld_article = {k: v for k, v in ld_article.items() if v is not None}
+    ld_bc = {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "MacroBiodiv", "item": base + "/en/"},
+            {"@type": "ListItem", "position": 2, "name": "Library", "item": base + "/en/papers/"},
+            {"@type": "ListItem", "position": 3, "name": title, "item": f"{base}/en/paper/{pid}/"},
+        ],
+    }
+    title_tag = f"{title} — {journal} ({year}) | MacroBiodiv" if journal and year else f"{title} | MacroBiodiv"
+    paper_url = f"{base}/en/paper/{pid}/"
+    return _en_shell(cfg, en, title=title_tag, desc=_paper_desc(p),
+                     path=f"/en/paper/{pid}/", body=body, active="paper",
+                     zh_path=f"/{pid}/",
+                     og_type="article",
+                     og_image=cover_abs,
+                     og_image_alt=f"{title} — cover or graphical abstract" if cover_abs else "",
+                     head_extra=_json_ld(ld_article) + _json_ld(ld_bc)
+                     + "\n" + _paper_citation_html(p, paper_url, "en"))
+
+
+_WK_ICO_LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
+_WK_ICO_RIGHT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
+_WK_ICO_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>'
+_WK_ICO_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+_WK_ICO_USER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>'
+
+
+def build_weekly_en(cfg: dict, en: dict) -> list[str]:
+    """Build English weekly digests (/en/weekly/ + /en/weekly/<slug>/) from
+    translated Markdown under content/en/weekly/*.md."""
+    import shutil
+    from render_md import parse_md
+
+    src = ROOT / "content" / "en" / "weekly"
+    if not src.is_dir():
+        return []
+    base = _base(cfg)
+    posts: list[dict] = []
+    for md in sorted(src.glob("*.md")):
+        text = md.read_text(encoding="utf-8")
+        meta, doc, toc, plain = parse_md(text, alt_ctx=str(md.stem))
+        doc = doc.replace(" · 图 ", " · Figure ")
+        h1 = next((txt for lv, hid, txt in toc if hid == "doc-1"), "")
+        title = str(meta.get("title") or "").strip() or h1 or md.stem
+        slug = str(meta.get("slug") or "").strip() or md.stem
+        date = str(meta.get("date") or "")[:10]
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            date = ""
+        month = str(meta.get("month") or "").strip()
+        period = str(meta.get("period") or date).strip()
+        summary = str(meta.get("summary") or "").strip()
+        doc = re.sub(r'<h2 id="doc-1" class="md-h1">.*?</h2>\n*', "", doc, count=1)
+        toc = [t for t in toc if t[1] != "doc-1"]
+        words = len(plain)
+        reading = max(1, -(-words // 200))
+        first_img = re.search(r'<p class="wk-img"><img src="([^"]+)"', doc)
+        og_image = html.unescape(first_img.group(1)) if first_img else ""
+        posts.append({
+            "slug": slug, "title": title, "date": date, "month": month,
+            "period": period, "doc": doc, "toc": toc, "words": words,
+            "reading": reading, "summary": summary, "og_image": og_image,
+        })
+    if not posts:
+        return []
+    posts.sort(key=lambda p: (p["date"], p["slug"]), reverse=True)
+
+    def side_nav(cur: str) -> str:
+        rows = "".join(
+            f'<a class="wk-side-link" data-active="{str(q["slug"] == cur).lower()}" '
+            f'href="../{q["slug"]}/">{esc(q["title"])}</a>' for q in posts)
+        return (f'<aside class="wk-side"><div class="wk-side-in"><nav class="wk-side-nav">'
+                f'<div class="wk-side-hd">Issues</div>{rows}</nav></div></aside>')
+
+    def pn_cell(pn: dict | None, to_next: bool) -> str:
+        if not pn:
+            return '<span class="wk-pn-empty" aria-hidden="true"></span>'
+        cls = "wk-pn wk-pn-to-next" if to_next else "wk-pn"
+        ico, lbl = ((_WK_ICO_RIGHT, "Next issue") if to_next else (_WK_ICO_LEFT, "Previous issue"))
+        return (f'<a class="{cls}" href="../{pn["slug"]}/"><span class="wk-pn-dir">'
+                f'{lbl}{ico}</span><span class="wk-pn-ttl">{esc(pn["title"])}</span></a>')
+
+    scripts = (
+        f'<script defer src="/assets/image-lightbox.js?v={asset_ver("image-lightbox.js")}"></script>\n'
+        f'<script defer src="/assets/article-toc.js?v={asset_ver("article-toc.js")}"></script>'
+    )
+    detail_root = SITE / "en" / "weekly"
+    shutil.rmtree(detail_root, ignore_errors=True)
+    (detail_root).mkdir(parents=True, exist_ok=True)
+
+    for i, p in enumerate(posts):
+        tags = f'<span class="wk-tag">{esc(p["month"])}</span>' if p["month"] else ""
+        prev_p = posts[i - 1] if i > 0 else None
+        next_p = posts[i + 1] if i + 1 < len(posts) else None
+        toc_rows = "".join(
+            f'<a class="wk-toc-link" data-lv="{lv}" href="#{hid}">{esc(txt)}</a>'
+            for lv, hid, txt in p["toc"])
+        body = f"""<div class="wk-shell">
+{side_nav(p["slug"])}
+<main class="wk-main"><article>
+<h1 class="wk-deco wk-h1">{esc(p["title"])}</h1>
+<div class="wk-tagsrow">{tags}</div>
+<div class="wk-meta"><a href="https://github.com/zbhgis" target="_blank" rel="noopener" title="Author on GitHub">{_WK_ICO_USER}ZBHGIS</a><span>{_WK_ICO_DOC}{p["words"]} words</span><span>{_WK_ICO_CLOCK}about {p["reading"]} min read</span></div>
+<div class="wk-dates"><span>Issue period <time datetime="{esc(p["date"])}">{esc(p["period"])}</time></span></div>
+<div class="wk-content">{p["doc"]}</div>
+<nav class="wk-prevnext" aria-label="Issue navigation">{pn_cell(prev_p, False)}{pn_cell(next_p, True)}</nav>
+</article></main>
+<aside class="wk-toc"><div class="wk-toc-in"><h4 class="wk-side-hd">On this page</h4><nav>{toc_rows}</nav></div></aside>
+</div>"""
+        issue_no = p["slug"].rsplit("-", 1)[-1]
+        week_desc = (f"{p['summary']} — issue #{issue_no}, {p['period']}." if p["summary"]
+                     else f"{p['title']} — issue #{issue_no}, {p['period']}.")
+        ld_w = {
+            "@context": "https://schema.org", "@type": "BlogPosting",
+            "@id": base + f"/en/weekly/{p['slug']}/#article",
+            "headline": p["title"], "description": week_desc,
+            "datePublished": p["date"] or None, "dateModified": p["date"] or None,
+            "inLanguage": "en",
+            "url": base + f"/en/weekly/{p['slug']}/",
+            "mainEntityOfPage": {"@type": "WebPage", "@id": base + f"/en/weekly/{p['slug']}/"},
+            "author": _AUTHOR_EN,
+            "publisher": {"@type": "Organization", "name": cfg["title"], "url": base,
+                          "logo": {"@type": "ImageObject", "url": base + "/assets/logo.png"},
+                          "founder": _AUTHOR_EN},
+            "isPartOf": {"@type": "WebSite", "@id": base + "/#website",
+                         "name": cfg["title"], "url": base + "/"},
+            "image": p["og_image"] or None,
+            "articleSection": "Weekly Digest",
+            "keywords": "macroecology, biodiversity, weekly digest, Nature, Science, Cell",
+        }
+        ld_w = {k: v for k, v in ld_w.items() if v is not None}
+        ld_bc = {
+            "@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "MacroBiodiv", "item": base + "/en/"},
+                {"@type": "ListItem", "position": 2, "name": "Weekly Digest", "item": base + "/en/weekly/"},
+                {"@type": "ListItem", "position": 3, "name": p["title"], "item": base + f"/en/weekly/{p['slug']}/"},
+            ],
+        }
+        html_txt = _en_shell(cfg, en, title=f'{p["title"]} — MacroBiodiv Weekly Digest',
+                             desc=week_desc, path=f"/en/weekly/{p['slug']}/",
+                             body=body, active="week", zh_path=f"/weekly/{p['slug']}/",
+                             og_type="article", og_image=p["og_image"] or "",
+                             og_image_alt=p["title"],
+                             head_extra=_json_ld(ld_w) + _json_ld(ld_bc), scripts=scripts)
+        d = detail_root / p["slug"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(html_txt, encoding="utf-8")
+
+    groups: dict[str, dict] = {}
+    for p in posts:
+        key = p["date"][:7] or "0000-00"
+        groups.setdefault(key, {"label": p["month"] or p["date"][:7] or "Undated", "items": []})
+        groups[key]["items"].append(p)
+    ordered = sorted(groups.items(), key=lambda kv: kv[0], reverse=True)
+    chips = "".join(
+        f'<a class="wk-btn" href="#m-{key}">{esc(g["label"])} <span class="n">{len(g["items"])}</span></a>'
+        for key, g in ordered)
+    sections = ""
+    for key, g in ordered:
+        rows = ""
+        for p in g["items"]:
+            rows += (f'<a class="wk-line" href="{p["slug"]}/"><span class="wk-line-in">'
+                     f'<span class="wk-line-main"><h3 class="wk-line-ttl">{esc(p["title"])}</h3>'
+                     f'<p class="wk-line-sum">{esc(p["summary"])}</p></span>'
+                     f'<span class="wk-line-side"><span class="wk-line-tags">'
+                     f'<span class="wk-tag">{esc(p["month"])}</span></span>'
+                     f'<span class="wk-line-date">{esc(p["date"])}</span></span></span></a>')
+        sections += (f'<section class="wk-group" id="m-{key}">'
+                     f'<div class="wk-label"><span>{esc(g["label"])}</span>'
+                     f'<span class="wk-label-right">{len(g["items"])} issues</span></div>{rows}</section>')
+    n_week = len(posts)
+    body = f"""<header class="site">
+  <p class="kicker">MACROBIODIV · WEEKLY</p>
+  <h1 class="spage-title">Weekly Digest</h1>
+  <p class="lede">Weekly picks from Nature, Science and Cell on large-scale biodiversity research — {n_week} issues in English. Click an issue to read the full digest.</p>
+</header>
+
+<div class="wk-quicknav">{chips}</div>
+<div class="wk-groups">{sections}</div>"""
+    col = {
+        "@context": "https://schema.org", "@type": "CollectionPage",
+        "@id": base + "/en/weekly/#page", "name": "MacroBiodiv Weekly Digest",
+        "headline": "Weekly Digest — MacroBiodiv", "url": base + "/en/weekly/",
+        "description": f"Weekly picks from Nature, Science and Cell on large-scale biodiversity research — {n_week} issues in English.",
+        "inLanguage": "en",
+        "isPartOf": {"@type": "WebSite", "@id": base + "/#website", "name": cfg["title"], "url": base + "/"},
+        "hasPart": {"@type": "ItemList", "name": "Weekly Digest issues", "numberOfItems": n_week,
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": j + 1, "name": p["title"],
+                         "url": base + f"/en/weekly/{p['slug']}/"} for j, p in enumerate(posts)]},
+    }
+    bc = {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "MacroBiodiv", "item": base + "/en/"},
+            {"@type": "ListItem", "position": 2, "name": "Weekly Digest", "item": base + "/en/weekly/"},
+        ],
+    }
+    (detail_root / "index.html").write_text(
+        _en_shell(cfg, en, title=f"Weekly Digest — Macroecology & Biodiversity Literature | {en['site']['title']}",
+                  desc=f"Weekly picks from Nature, Science and Cell on large-scale biodiversity research — {n_week} issues in English.",
+                  path="/en/weekly/", body=body, active="weekly",
+                  zh_path="/weekly/", head_extra=_json_ld(col) + _json_ld(bc)),
+        encoding="utf-8")
+    print(f"· English weekly digest: /en/weekly/ + {n_week} issues")
+    return [f"/en/weekly/{p['slug']}/" for p in posts]
+
+
+def build_404_en(cfg: dict) -> str:
+    """English 404 page (/en/404.html); root 404.html hands /en/* misses here."""
+    en = load_en()
+    body = """<header class="site en-hero">
+  <p class="kicker">404 · PAGE NOT FOUND</p>
+  <h1 class="spage-title">Page not found</h1>
+  <p class="lede">The address may have changed or never existed.</p>
+  <p class="lede"><a href="/en/">Back to library home</a> · <a href="/en/search/">Search papers</a> · <a href="/en/papers/">Browse papers</a></p>
+</header>"""
+    return _en_shell(cfg, en, title="Page not found — MacroBiodiv", desc="The requested page could not be found.",
+                     path="/en/404.html", body=body, robots="noindex, follow", canonical=False)
+
+
 def build_en_pages(cfg: dict, items: list[dict], weekly_index: list[dict] | None = None) -> None:
-    """Write site/en/index.html and site/en/about/index.html."""
+    """Write English pages: /en/, /en/about/, /en/papers/ and /en/paper/<id>/."""
+    import shutil
     en_dir = SITE / "en"
     about_dir = en_dir / "about"
+    papers_dir = en_dir / "papers"
     about_dir.mkdir(parents=True, exist_ok=True)
+    papers_dir.mkdir(parents=True, exist_ok=True)
     (en_dir / "index.html").write_text(build_home(cfg, items, weekly_index), encoding="utf-8")
     (about_dir / "index.html").write_text(build_about(cfg), encoding="utf-8")
-    print("· English pages: /en/ + /en/about/")
+    (papers_dir / "index.html").write_text(build_library(cfg, items), encoding="utf-8")
+    weekly_urls = build_weekly_en(cfg, load_en())
+    stats_dir = en_dir / "statistics"
+    stats_dir.mkdir(parents=True, exist_ok=True)
+    (stats_dir / "index.html").write_text(build_stats_en(cfg, items), encoding="utf-8")
+    search_dir = en_dir / "search"
+    search_dir.mkdir(parents=True, exist_ok=True)
+    (search_dir / "index.html").write_text(build_search_en(cfg), encoding="utf-8")
+    (en_dir / "404.html").write_text(build_404_en(cfg), encoding="utf-8")
+    detail_root = en_dir / "paper"
+    shutil.rmtree(detail_root, ignore_errors=True)
+    for p in items:
+        d = detail_root / str(p["id"])
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(build_paper_detail(cfg, p), encoding="utf-8")
+    print(f"· English pages: /en/ + /en/about/ + /en/papers/ + /en/statistics/ + /en/weekly/ + {len(items)} paper records")

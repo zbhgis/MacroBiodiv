@@ -37,6 +37,15 @@
 
 const STYLES_ID = "lbx-styles";
 const ROOT_Z = 99990;
+const LIGHTBOX_EN = typeof document !== "undefined"
+  && (document.documentElement.getAttribute("lang") || "").toLowerCase().indexOf("en") === 0;
+const LBX_TEXT = {
+  viewer: LIGHTBOX_EN ? "Image viewer" : "图片查看",
+  close: LIGHTBOX_EN ? "Close" : "关闭",
+  prev: LIGHTBOX_EN ? "Previous image" : "上一张",
+  next: LIGHTBOX_EN ? "Next image" : "下一张",
+  failed: LIGHTBOX_EN ? "Image failed to load" : "图片加载失败",
+};
 
 const STYLES = `
 /* 淡出关闭的 190ms 里根节点要 pointer-events:none，否则透明遮罩仍会拦住
@@ -52,7 +61,7 @@ const STYLES = `
 [data-lbx] .lbx-img.lbx-loaded{opacity:1}
 [data-lbx].lbx-anim .lbx-img{transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .2s ease}
 [data-lbx] .lbx-spinner{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;
-  border:2.5px solid rgba(255,255,255,.18);border-top-color:var(--lbx-accent,#df5235);
+  border:2.5px solid rgba(255,255,255,.18);border-top-color:var(--lbx-accent,#58a6ff);
   border-radius:50%;animation:lbx-spin .8s linear infinite;display:none}
 [data-lbx] .lbx-spinner.lbx-on{display:block}
 @keyframes lbx-spin{to{transform:rotate(360deg)}}
@@ -174,7 +183,7 @@ function attachImageLightbox(
     root.setAttribute("data-lbx", "");
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-modal", "true");
-    root.setAttribute("aria-label", "图片查看");
+    root.setAttribute("aria-label", LBX_TEXT.viewer);
     root.style.display = "none";
     root.innerHTML = `
       <div class="lbx-backdrop"></div>
@@ -184,14 +193,14 @@ function attachImageLightbox(
       </div>
       <div class="lbx-topbar">
         <span class="lbx-counter"></span>
-        <button type="button" class="lbx-close" aria-label="关闭">
+        <button type="button" class="lbx-close" aria-label="${LBX_TEXT.close}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <button type="button" class="lbx-arrow lbx-prev" aria-label="上一张">
+      <button type="button" class="lbx-arrow lbx-prev" aria-label="${LBX_TEXT.prev}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
-      <button type="button" class="lbx-arrow lbx-next" aria-label="下一张">
+      <button type="button" class="lbx-arrow lbx-next" aria-label="${LBX_TEXT.next}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
       </button>
       <div class="lbx-caption"></div>
@@ -378,7 +387,7 @@ function attachImageLightbox(
 
   const failLoad = () => {
     spinnerEl.classList.remove("lbx-on");
-    captionEl.textContent = "图片加载失败";
+    captionEl.textContent = LBX_TEXT.failed;
     captionEl.classList.add("lbx-error");
   };
 

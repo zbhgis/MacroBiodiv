@@ -19,7 +19,7 @@
 - **详情页**：中文摘要主读 + 英文原文收合、GB/T 7714 引用条与 BibTeX 一键复制、
   图表展示档（≤1200px WebP 秒开，灯箱放大至原图）、文章目录、上一篇 / 下一篇
 - **全站统计**：收录总览、热读文献榜、发表动态、期刊与关键词分布
-- **英文页面**：`/en/` 英文首页（英文文献卡片 + 期刊/类型检索入口）与 `/en/about/` 英文简介，配套 `sitemap-en.xml` / `llms-en.txt` / hreflang；中文界面保持不变
+- **英文页面**：`/en/` 英文首页、`/en/about/` 英文简介、`/en/papers/` 完整英文文献库（搜索、期刊/类型/年份筛选、排序、分页）与 421 个 `/en/paper/<id>/` 英文文献页（含英文原题与英文摘要），配套 `sitemap-en.xml` / `llms-en.txt` / hreflang；中文界面保持不变
 - 明暗双主题（默认暗色）、字号调节、Open Graph 分享卡片、Atom 订阅
 
 文献元数据来自 [Crossref](https://www.crossref.org/) 与 [OpenAlex](https://openalex.org/)，

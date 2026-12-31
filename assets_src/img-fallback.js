@@ -24,7 +24,9 @@ window.__articlePlaceholder = function (img) {
   s.className = "img-ph";
   var w = img.getAttribute("width"), h = img.getAttribute("height");
   if (w && h) { s.style.aspectRatio = w + "/" + h; s.style.width = "100%"; }
-  s.textContent = "图片加载失败（图源暂时不可用）";
+  s.textContent = (document.documentElement.getAttribute("lang") || "").toLowerCase().indexOf("en") === 0
+    ? "Image failed to load (source temporarily unavailable)"
+    : "图片加载失败（图源暂时不可用）";
   if (img.dataset.origSrc) s.title = img.dataset.origSrc;
   if (img.parentNode) img.parentNode.replaceChild(s, img);
 };

@@ -67,6 +67,12 @@ function initArticleTOC() {
   const toc = extractTOC(container);
   if (toc.length < 2) return;          // 单节页面不值得出目录
 
+  // 英文页面（<html lang="en">）使用英文目录标签，中文页保持原样
+  const isEn = (document.documentElement.getAttribute("lang") || "").toLowerCase().indexOf("en") === 0;
+  const tocAria = isEn ? "Table of contents" : "目录";
+  const tocTitle = isEn ? "On this page" : "此页内容";
+  const tocClose = isEn ? "Close table of contents" : "关闭目录";
+
   let activeId = "";
 
   // —— 当前小节高亮：标题进入视口上部 1/3 时点亮（rootMargin 同上游 BlogTOC）
@@ -113,7 +119,7 @@ function initArticleTOC() {
 
   const fab = document.createElement("div");
   fab.className = "toc-fab";
-  fab.innerHTML = `<button type="button" aria-label="目录">${TOC_ICO_LIST}</button>`;
+  fab.innerHTML = `<button type="button" aria-label="${tocAria}">${TOC_ICO_LIST}</button>`;
   fab.querySelector("button").addEventListener("click", openDrawer);
 
   drawer = document.createElement("div");
@@ -123,8 +129,8 @@ function initArticleTOC() {
     <div class="toc-mask"></div>
     <div class="toc-panel v3-noscrollbar">
       <div class="toc-panel-hd">
-        <h4 class="v3-side-hd">此页内容</h4>
-        <button type="button" class="toc-close" aria-label="关闭目录">${TOC_ICO_CLOSE}</button>
+        <h4 class="v3-side-hd">${tocTitle}</h4>
+        <button type="button" class="toc-close" aria-label="${tocClose}">${TOC_ICO_CLOSE}</button>
       </div>
       <nav class="toc-nav">${linksHtml()}</nav>
     </div>`;
@@ -146,7 +152,7 @@ function initArticleTOC() {
     // 详情页无现成目录：≥1280px 出 fixed 右侧栏（右移 70px 避让竖排 .fab 工具排）
     const rail = document.createElement("aside");
     rail.className = "p-toc v3-noscrollbar";
-    rail.innerHTML = `<h4 class="v3-side-hd">此页内容</h4><nav class="toc-nav">${linksHtml()}</nav>`;
+    rail.innerHTML = `<h4 class="v3-side-hd">${tocTitle}</h4><nav class="toc-nav">${linksHtml()}</nav>`;
     document.body.appendChild(rail);
     rail.querySelectorAll("[data-toc-id]").forEach(wireLink);
   }

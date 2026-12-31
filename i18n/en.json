@@ -12,7 +12,7 @@
     "footer_note": "Metadata from Crossref / OpenAlex · Copyright remains with the original publishers"
   },
   "nav": {
-    "home": "Papers",
+    "home": "Overview",
     "about": "About",
     "main": "zbhgis.com",
     "language_zh": "ZH",
@@ -27,7 +27,8 @@
     "github": "GitHub repository",
     "theme": "Toggle light / dark theme",
     "font": "Toggle larger font size",
-    "top": "Back to top"
+    "top": "Back to top",
+    "library": "Library"
   },
   "ui": {
     "search": "Search",
@@ -89,5 +90,49 @@
     "kicker": "MACROBIODIV · ABOUT",
     "title": "About MacroBiodiv",
     "lede": "What this literature index covers, how its records are assembled, and how to cite them responsibly."
+  },
+  "library": {
+    "kicker": "MACROBIODIV · ENGLISH LIBRARY",
+    "title": "Browse the literature library",
+    "lede": "Search and filter the complete MacroBiodiv index in English — by title, author, journal, DOI, article type and year.",
+    "search": "Search",
+    "search_placeholder": "Search title, author, journal, DOI…",
+    "journal": "Journal",
+    "type": "Article type",
+    "year": "Year",
+    "sort": "Sort",
+    "all": "All",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "title_az": "Title A–Z",
+    "journal_az": "Journal A–Z",
+    "random": "Random order",
+    "reset": "Reset filters",
+    "results": "papers",
+    "previous": "Previous",
+    "next": "Next",
+    "empty": "No papers match the current filters.",
+    "open": "Open record"
+  },
+  "paper": {
+    "kicker": "MACROBIODIV · PAPER RECORD",
+    "back": "← Back to library",
+    "abstract": "Abstract",
+    "keywords": "Keywords",
+    "metadata": "Metadata",
+    "authors": "Authors",
+    "journal": "Journal",
+    "type": "Article type",
+    "published": "Published",
+    "online": "First published online",
+    "added": "Added to library",
+    "volume": "Volume / Issue",
+    "pages": "Pages",
+    "doi": "DOI",
+    "open_doi": "Open DOI ↗",
+    "citation": "Citation",
+    "no_abstract": "No English abstract is available for this record.",
+    "more_journal": "More from this journal",
+    "source_note": "Metadata comes from Crossref and OpenAlex. Abstract text and figures remain the copyright of the original publisher."
   }
 }

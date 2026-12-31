@@ -4444,7 +4444,7 @@
       "volume": "9",
       "issue": "3",
       "pages": "101611",
-      "abstract": "",
+      "abstract": "Biodiversity loss and the risk of zoonotic diseases are severe global challenges. Although protected areas (PAs) are critical for conservation, researchers and policymakers often overlook their potential to reduce zoonotic disease risk. Specifically, the spatial overlap between conservation priorities and disease risk has not been adequately quantified. We analyzed 33,831 terrestrial vertebrate species to identify areas of high conservation need (HCN) and high zoonotic risk (HZR), finding that 46% of HZR areas overlap with HCN areas. We identified globally key HCN-HZR areas and prioritized 30 countries; these key areas account for only about 1% of the global land area, while protected area coverage in these countries averages only 23%. Expanding protected area coverage and strengthening monitoring in these key regions can simultaneously address biodiversity loss and public health risks, especially in low-income countries. Managing these key areas would require an additional 6,500 to 45,000 forest rangers and annual funding of 39 to 182.2 billion USD. Encouragingly, allocating just 0.01% of gross domestic product (GDP) domestically could cover most of the funding gap.",
       "keywords": [
         "protected area expansion",
         "zoonotic risk",
@@ -5924,7 +5924,7 @@
       "volume": "9",
       "issue": "4",
       "pages": "101624",
-      "abstract": "",
+      "abstract": "Extreme climate poses a serious threat to vegetation structure and function. Vegetation dynamics are influenced by concurrent climatic conditions and legacy effects from past vegetation states, but their roles in driving seasonal extreme negative anomalies (NEGs) remain unclear. This study analyzed satellite-derived vegetation data from 2000 to 2022 and attributed seasonal NEGs to climate extremes and past vegetation states. Approximately 60% of seasonal NEGs coincided with climate extremes. Cold extremes dominated vegetation reduction throughout all seasons in northern regions, while in temperate regions, the driving factors shifted from extreme cold in spring to drought or heatwaves in summer and autumn. Independent of climate extremes, biological legacy effects accounted for >10% of seasonal NEGs and increased the likelihood of long-term vegetation stress, with about 23% of spring NEGs persisting into at least one subsequent season. Our findings indicate that biological legacy prolongs the effects of short-term climate extremes, complicating the prediction of ecosystem responses to climate change.",
       "keywords": [
         "climate extremes",
         "boreal vegetation",
@@ -5975,7 +5975,7 @@
       "volume": "41",
       "issue": "5",
       "pages": "373-375",
-      "abstract": "",
+      "abstract": "In the face of the loss of global biodiversity and ecosystem services, international frameworks, including the Kunming-Montreal Global Biodiversity Framework, have set ambitious targets to protect and restore the integrity, connectivity, and resilience of ecosystems. Given limited financial resources, strategic and cost-effective spatial planning is crucial to maximize societal and environmental benefits while minimizing unintended risks. Peng et al. reviewed the Ecological Security Pattern (ESP) — an emerging framework for landscape conservation and sustainable planning — and suggested that ESP provides an operational approach to strengthen ecological security by enhancing connectivity, biodiversity, and ecosystem services in real-world landscapes. We recognize the solid foundation behind the ESP framework and its valuable contribution in translating landscape ecology principles into actionable, spatially explicit landscape planning methods. Nonetheless, we believe that the current neglect of ecosystem damage, especially damage caused by biological hazards, as well as the lack of trade-off analyses in ESP project implementation, challenges the effective pursuit of ecological security and landscape sustainability. This letter raises a critical question: can ecological security truly be achieved without proactively addressing adverse effects and trade-offs?",
       "keywords": [
         "ecological security pattern",
         "ecosystem disservices",
@@ -8325,7 +8325,7 @@
       "volume": "9",
       "issue": "5",
       "pages": "101702",
-      "abstract": "",
+      "abstract": "A large number of species are at risk of extinction, but the potential impacts of this extinction on global functional diversity (FD) remain largely unknown. Understanding the global patterns and drivers of FD erosion risk is key to improving biodiversity conservation. This study integrates distribution and trait data of 33,268 terrestrial vertebrate species to estimate global patterns of FD and its erosion risk. We found that hotspots of FD erosion risk vary among terrestrial vertebrate groups and overlap very little with FD hotspots, which may reflect the influence of climate seasonality and human disturbance. Less than 30% of FD erosion hotspots are covered by existing protected areas, making them severely overlooked in current conservation efforts. Our study identifies key conservation gaps in mitigating FD loss and suggests that future conservation planning must be adjusted to address specific dimensions of global biodiversity loss.",
       "keywords": [
         "functional diversity",
         "terrestrial vertebrates",
@@ -9034,7 +9034,7 @@
       "volume": "9",
       "issue": "5",
       "pages": "101681",
-      "abstract": "",
+      "abstract": "Understanding the potential for Antarctic ice sheet collapse is crucial for future sea level predictions. This article argues that targeted use of terrestrial biodiversity—especially genomic signals from ice-free areas—should be employed as an underutilized but powerful independent tool for testing various scenarios of ice sheet collapse during past warm periods.",
       "keywords": [
         "sea level rise",
         "terrestrial biodiversity",
@@ -11308,7 +11308,7 @@
       "volume": "41",
       "issue": "7",
       "pages": "576-577",
-      "abstract": "",
+      "abstract": "In our perspective article, we argue that even though biodiversity is often in a non-equilibrium state, it is still crucial to explore potential biodiversity equilibria. Without considering potential equilibrium states, it is impossible to identify non-equilibrium states, which are essential for inferring the debts and gains in species extinction and speciation processes. Since many biodiversity patterns (such as the latitudinal diversity gradient) have non-equilibrium (historical) explanations that are no simpler or more falsifiable than equilibrium explanations, neither should be regarded as the default explanatory approach.",
       "keywords": [
         "biodiversity patterns",
         "equilibrium dynamics",
@@ -11721,7 +11721,7 @@
       "volume": "9",
       "issue": "6",
       "pages": "101739",
-      "abstract": "",
+      "abstract": "Under ambitious emission reduction scenarios, bioenergy production is expected to grow significantly, but its expansion may conflict with food security and environmental goals, raising significant sustainability issues. We need reliable estimates of sustainable bioenergy potential to guide land-use planning. However, current global assessments have not jointly evaluated the limiting factors of food security, biodiversity, and ecosystem carbon storage at fine spatial resolution. This paper maps the global sustainable potential of dedicated energy crop bioenergy production at a 5-arcminute resolution, using land prices as a proxy for food-related opportunity costs while considering biodiversity and ecosystem carbon storage criteria. We employ a quantile-based approach to ensure that these economic and environmental constraints are simultaneously met. At a 30% compliance threshold, the eligible land area ranges from 158 million to 222 million hectares, corresponding to an annual yield of 33 to 46 EJ. These results are at the lower end of previous estimates, narrowing the potential contribution of energy crops to the energy transition.",
       "keywords": [
         "bioenergy",
         "energy crops",
@@ -15414,7 +15414,7 @@
       "volume": "9",
       "issue": "8",
       "pages": "101781",
-      "abstract": "",
+      "abstract": "Soil health refers to the ability of soil to continuously perform its functions as an important life-supporting ecosystem, thereby supporting the survival of plants, animals, and humans. It serves as a key bridge between agricultural science and broader societal goals, including policy-making, stakeholder needs, and sustainable supply chain management. Traditional assessment frameworks have mainly aimed to guide crop production decisions at the farm level, whereas the modern understanding of soil health recognizes its significant roles in regulating water quality, mitigating climate change, and maintaining human health. This study investigated 265 dryland farmlands distributed along a 3,800-kilometer arid gradient in northwestern China and classified 44 soil indicators into ecosystem services such as food production, water quality, human health, and climate regulation, thereby constructing a new soil health assessment framework. The resulting soil health index integrates indicators related to multiple ecosystem services, is positively correlated with primary productivity, and outperforms existing indices in explaining the variation in primary productivity. Biological indicators, especially soil microbes, are crucial for soil health and can explain 62.57% of the observed variation. We also found that increased agricultural management intensity poses a threat to soil health. Overall, this work advances an ecosystem services-based approach to soil assessment, emphasizing the necessity of management practices that promote microbial diversity to ensure the long-term sustainability of agriculture, particularly in vulnerable arid regions.",
       "keywords": [
         "soil health",
         "ecosystem services",
@@ -17790,7 +17790,7 @@
       "volume": "9",
       "issue": "9",
       "pages": "101812",
-      "abstract": "",
+      "abstract": "Many countries have committed to collectively protecting 30% of land by 2030 (the \"30×30\" target). Whether this commitment can deliver lasting benefits depends not only on how much land is allocated for biodiversity protection, but also on what happens outside these areas. When new areas are designated as protected, land use associated with these areas often shifts elsewhere, a process known as spillover effects. Spillover effects can be positive, for example, by promoting conservation efforts outside protected areas; they can also be negative (also called leakage), such as causing new deforestation. Our research shows that planning choices significantly affect these outcomes, and these effects vary greatly across different regions worldwide. Concentrating conservation efforts in biodiversity-rich areas can generally safeguard more natural ecosystems, but it often shifts land clearing to marginal areas, where land rights are weakest and enforcement capacity is limited. In contrast, approaches that include community land protection and the concept of 'nature’s contributions to people,' although slightly less intense in biodiversity-rich areas, can channel more change into already used lands and manage it through agroforestry, retention of semi-natural habitats, and sustainable intensification. Most of the resource outflow remains in the areas where protection is expanded, while a smaller portion is transferred through trade channels, concentrated in major export centers such as Brazil and Indonesia. These patterns highlight that conservation policies must be tailored to different spillover effect contexts. This includes strengthening governance in agricultural frontier areas, securing land tenure and related rights, supporting communities in maintaining habitats within farming landscapes, coordinating trade and supply chain standards, and building institutional capacity in resource-poor regions. Progress toward the 30×30 target should be assessed not only by the area protected but also by the following aspects: (1) how much natural land is retained overall, (2) where pressure is displaced, and (3) whether costs and benefits are equitably distributed.",
       "keywords": [
         "Kunming-Montreal Global Biodiversity Framework",
         "biodiversity conservation",
@@ -19247,7 +19247,7 @@
       "volume": "",
       "issue": "",
       "pages": "",
-      "abstract": "",
+      "abstract": "The person in charge of this $100 million project will use automated detection methods and computer models to monitor species trends.",
       "keywords": [
         "Amazon biodiversity",
         "biodiversity monitoring",
@@ -20680,7 +20680,7 @@
       "volume": "",
       "issue": "",
       "pages": "101866",
-      "abstract": "",
+      "abstract": "Effective conservation work requires identifying areas with high biodiversity value and the threats these areas face. Existing global conservation priority assessment methods can identify areas with high biodiversity value, but they have limitations in determining the overlap between these areas and various threats. We used data from 33,604 terrestrial vertebrate species to develop a spatial hotspot identification framework. This framework combines biodiversity value information based on criteria such as range size and extinction risk with species-specific information on seven major threats. The results show that about 13% of the terrestrial surface area is identified as vertebrate hotspot regions, of which one-third do not belong to the existing biodiversity hotspot areas. The formation of these hotspots is influenced by a combination of different taxonomic groups and threats: 61% of hotspot areas are triggered by only one vertebrate group, while the threats faced by different species vary significantly. By identifying the taxonomic units and threat factors causing these phenomena, our framework can determine conservation priorities and clarify the threat issues that need to be addressed. This helps formulate effective conservation goals in a rapidly changing world.",
       "keywords": [
         "conservation prioritization",
         "terrestrial vertebrates",
@@ -21467,7 +21467,7 @@
       "volume": "9",
       "issue": "10",
       "pages": "101804",
-      "abstract": "",
+      "abstract": "Understanding how climate change affects pests and pesticide use is key to protecting food production and reducing the environmental risks posed by pesticide pollution. However, the scale and direction of these impacts are still poorly understood globally. This study integrates over 2,500 observational data points from more than 250 studies to quantify the effects of climate change on global pest pressure, pesticide efficacy, and usage, as well as the toxicity risks these changes pose to human and ecosystem health. The results indicate that climate change intensifies pest pressure—for example, the globally suitable habitat for insects has expanded by about 7% (under SSP5–8.5 conditions), and the reproductive cycle of insects has increased by approximately 20%. At the same time, climate change reduces the effectiveness of pesticides (with pest survival rates increasing by 11%) and accelerates pesticide degradation. Overall, these effects could lead to increased pesticide use, further elevating the toxicity risk to non-target organisms. These findings highlight the urgency of widely adopting sustainable and climate-adaptive pest management strategies to mitigate these increasingly severe risks.",
       "keywords": [
         "climate change impacts",
         "pest pressure",

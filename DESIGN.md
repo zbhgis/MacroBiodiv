@@ -498,15 +498,16 @@ fetch_doi.py ──► llm.py ──► admin.py ──► build_site.py ──�
   按 `path.startswith("/about")` 构建期标 `data-active` + aria-current
 - 收录：sitemap `/about/` + llms.txt 核心页面一行；过期清理器 keep-list 加 `"about"`
 
-### 3.4.2 英文页 `/en/` 与 `/en/about/`（2026-12-30，出海 Phase 2）
+### 3.4.2 英文页 `/en/`、`/en/about/`、`/en/papers/` 与 `/en/paper/<id>/`（2026-12-30 起，2026-12-31 补齐交互库）
 
-- **范围**：现阶段只新增英文首页 `/en/` 与英文简介 `/en/about/`，中文站现有全部 URL 与界面均保持不动；`build_en.py` 独立生成，构建主流程在写完中文页后调用，过期清理 keep-list 已加入 `"en"`
+- **范围**：新增英文首页 `/en/`、英文简介 `/en/about/`、完整英文交互文献库 `/en/papers/` 与 421 个英文文献记录页 `/en/paper/<id>/`；中文站现有全部 URL 与界面均保持不动；`build_en.py` 独立生成，构建主流程在写完中文页后调用，过期清理 keep-list 已加入 `"en"`，每次构建前重建 `en/paper/` 避免残留旧记录
 - **文案与字典**：可见文案、导航标签、首页各区块与未来界面词条统一放在 **`i18n/en.json`**；简介正文源为 **`content/about.en.md`**（`render_md.parse_md` 渲染，与中文 `/about/` 同一套排版）。英文页无任何中文可见字符
-- **首页构成**：同源暗色主题与页头背景、`en-hero`（kicker / H1 / 导语 / 双 CTA / 四格统计 / 更新时间）→ 最近 12 篇英文文献卡片（原始英文标题、作者预览、类型、期刊徽章、封面图降级、DOI 外链，卡片指向对应详情页）→ 按期刊与文章类型筛选 chips（链接到中文库的 `/?journal=`、`/?type=` 过滤视图）→ 三格功能说明
-- **导航与控件**：英文导航为 `Papers / About / zbhgis.com / ZH / More▾`（More 四项指向主站/文章/工具/关于的英文页），窄屏为汉堡菜单；右侧悬浮队列沿用主题/字号/GitHub/回顶，分别读写 `mbd-theme`、`mbd-fs`。中文站导航在「关于本站」后新增 `EN` 入口
-- **SEO / GEO**：`site/en/` 两页各自 canonical 自指，互指 `en` / `zh-CN` / `x-default`（`/` ↔ `/en/`、`/about/` ↔ `/en/about/`）；生成 `sitemap-en.xml`（仅 2 个英文页）并在 robots.txt 同时声明中英文 sitemap；`llms-en.txt` 输出全英文索引（统计、页面、期刊/类型、全部 421 篇英文标题与摘要节选、使用说明、引用与版权）；中文 llms.txt 增加 English 区块；英文页 head 声明 `llms-en.txt`，JSON-LD 为英文 `WebSite` + `CollectionPage`（全量 `ItemList`）+ `AboutPage` / `BreadcrumbList`
-- **样式**：英文页专用 `.en-page` 规则追加在各站 `assets_src/style.css` 末尾，复用既有 token、页头、卡片、prose 与 `.fab`，不改动中文页样式；卡片网格 `align-items:start`，卡片自身不参与等高拉伸
-- **限制**：交互式文献库界面与中文摘要仍为中文；英文详情/搜索界面留待后续阶段
+- **首页构成**：同源暗色主题与页头背景、`en-hero`（kicker / H1 / 导语 / 双 CTA / 四格统计 / 更新时间）→ 最近 12 篇英文文献卡片（原始英文标题、作者预览、类型、期刊徽章、封面图降级、DOI 外链，卡片指向 `/en/paper/<id>/`）→ 按期刊与文章类型筛选 chips（链接到 `/en/papers/?journal=`、`/?type=` 英文过滤视图）→ 三格功能说明
+- **英文文献库 `/en/papers/`**：`assets_src/en-papers.js` 读取 `papers-data.js` 与注入的英文词条，支持全文搜索（标题/作者/期刊/DOI/年份/类型）、期刊/类型/年份筛选、排序（最新/最旧/标题/期刊/随机）、每页 24 篇分页与 URL 参数同步；首屏服务端静态输出 24 张卡片供爬虫与无 JS 场景使用；英文文献记录页 `/en/paper/<id>/` 输出英文标题、作者、类型、期刊、卷期页、DOI、英文摘要、关键词与引用文本，含 `ScholarlyArticle` + `BreadcrumbList` JSON-LD，并与中文 `/<id>/` 互指 hreflang
+- **导航与控件**：英文导航为 `Overview / Library / About / zbhgis.com / ZH / More▾`（More 四项指向主站/文章/工具/关于的英文页），窄屏为汉堡菜单；右侧悬浮队列沿用主题/字号/GitHub/回顶，分别读写 `mbd-theme`、`mbd-fs`。中文站导航在「关于本站」后新增 `EN` 入口
+- **SEO / GEO**：`/en/` 与 `/en/about/` canonical 自指并互指 `en` / `zh-CN` / `x-default`（`/` ↔ `/en/`、`/about/` ↔ `/en/about/`）；`/en/papers/` canonical 自指并输出全量英文 `ItemList` 的 `CollectionPage` JSON-LD；421 个 `/en/paper/<id>/` canonical 自指并与中文 `/<id>/` 互指 hreflang；`sitemap-en.xml` 收录英文首页、简介、文献库与 421 个英文记录页（共 424 条）并在 robots.txt 同时声明中英文 sitemap；`llms-en.txt` 输出全英文索引（指向 `/en/papers/` 与 `/en/paper/<id>/`），英文页 head 声明 `llms-en.txt`
+- **样式**：英文页专用 `.en-page` 规则追加在各站 `assets_src/style.css` 末尾，新增 `.en-lib-*`（工具栏、结果计数、分页）与 `.en-record-*`（论文记录页）作用域样式，复用既有 token、页头、卡片、prose 与 `.fab`，不改动中文页样式；卡片网格 `align-items:start`，卡片自身不参与等高拉伸
+- **限制**：中文摘要与中文交互库仍为中文；英文页只使用原始英文元数据与英文摘要，24 篇缺英文摘要的记录显示英文缺省提示
 
 ### 3.5 管理后台 `scripts/admin_ui.html`（127.0.0.1:5201）
 

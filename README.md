@@ -17,7 +17,7 @@ A searchable, filterable and subscribable library of macroecology and biodiversi
 - **Weekly digest**: a curated batch of papers with in-depth summaries each week (archived by month, paginated, full-text searchable).
 - **Paper detail page**: Chinese summary as the main reading layer with a collapsible English abstract, one-click copy for GB/T 7714 citation and BibTeX, display-size WebP figures (≤1200px) with lightbox to originals, table of contents and previous / next navigation.
 - **Site statistics**: collection overview, most-read papers, publication trends, journal and keyword distributions.
-- **English pages**: `/en/` landing page with English paper cards and journal / article-type entry points, plus `/en/about/`, backed by `sitemap-en.xml`, `llms-en.txt` and hreflang. The Chinese UI remains unchanged.
+- **English pages**: `/en/` landing page, `/en/about/`, a complete English library at `/en/papers/` (search, journal/type/year filters, sorting, pagination) and 421 English paper records at `/en/paper/<id>/` with original English abstracts, backed by `sitemap-en.xml`, `llms-en.txt` and hreflang. The Chinese UI remains unchanged.
 - Dark / light themes (dark by default), font-size control, Open Graph cards and Atom feeds.
 
 Paper metadata comes from [Crossref](https://www.crossref.org/) and [OpenAlex](https://openalex.org/). Chinese abstracts and article types are LLM-assisted (draft translation plus review), with manual proofreading for selected entries.

@@ -202,7 +202,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
                og_image: str = "", bare: bool = False, rstyle: str = "",
                extra_assets: list[str] | None = None, noindex: bool = False,
                keywords: str = "", og_article: dict | None = None,
-               og_image_alt: str = "") -> str:
+               og_image_alt: str = "", en_path: str = "", extra_head: str = "") -> str:
     up = "../" * depth          # depth=2（weekly 文章页）需要 ../../，此前按布尔少了一级
     gh = gh_url or "https://github.com/{}/{}".format(
         cfg.get("owner") or "OWNER", cfg["repo"])
@@ -263,9 +263,14 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
         llms_links = (f'\n<link rel="alternate" type="text/plain" href="{up}llms.txt" title="llms.txt">'
                       f'\n<link rel="alternate" type="text/plain" href="{up}llms-full.txt" title="llms-full.txt">'
                       f'\n<link rel="alternate" type="text/plain" href="{up}llms-en.txt" title="llms-en.txt">')
-    # hreflang：只有首页与关于本站已有英文对应页（/en/、/en/about/），其余中文页不虚构配对
+    # hreflang：只有已有英文对应页的中文页才声明 hreflang（首页 / 关于本站 /
+    # 有英文记录的文献详情页），其余中文页不虚构配对
     alternates = ""
-    if base and path == "/":
+    if base and en_path:
+        alternates = (f'\n<link rel="alternate" hreflang="zh-CN" href="{esc(base + path)}">'
+                      f'\n<link rel="alternate" hreflang="en" href="{esc(base + en_path)}">'
+                      f'\n<link rel="alternate" hreflang="x-default" href="{esc(base + path)}">')
+    elif base and path == "/":
         alternates = (f'\n<link rel="alternate" hreflang="zh-CN" href="{esc(base)}/">'
                       f'\n<link rel="alternate" hreflang="en" href="{esc(base)}/en/">'
                       f'\n<link rel="alternate" hreflang="x-default" href="{esc(base)}/">')
@@ -289,6 +294,8 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
         f'<link rel="alternate" type="application/atom+xml" '
         f'title="{esc(cfg["title"])} · 每周速递更新" href="{esc(wk_feed_href)}">',
     ] + ([f'<meta name="keywords" content="{esc(keywords)}">'] if keywords else []))
+    if extra_head:
+        head_extra += "\n" + extra_head
     # ── 顶部菜单栏：全部页面共用，样式对齐主站 zbhgis.com（v3-nav 同源）。
     #    左站点名 / 右导航组：每周速递（/weekly/）· 全站统计（/statistics/，按 path 标 active）
     #    · 更多▾ 下拉（hover / focus-visible 展开，纯 CSS；固定四项：主站 / 文章 / 工具 / 关于）。
@@ -322,7 +329,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a class="mnav-link" data-active="{str(is_weekly).lower()}" href="/weekly/"{cur_w}>每周速递</a></li>
 <li><a class="mnav-link" data-active="{str(is_stats).lower()}" href="/statistics/"{cur_s}>全站统计</a></li>
 <li><a class="mnav-link" data-active="{str(is_about).lower()}" href="/about/"{cur_a}>关于本站</a></li>
-<li><a class="mnav-link" href="/en/" hreflang="en" lang="en">EN</a></li>
+<li><a class="mnav-link" href="{en_path or '/en/'}" hreflang="en" lang="en">EN</a></li>
 <li class="mnav-more" data-open="false"><button type="button" class="mnav-link mnav-more-trigger" aria-haspopup="true" aria-expanded="false">更多<svg class="mnav-more-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button><ul class="mnav-dd mnav-more-dd"><li><a href="https://www.zbhgis.com/" target="_blank" rel="noopener"><svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>主站</a></li><li><a href="https://article.zbhgis.com/" target="_blank" rel="noopener">{ico_article}文章</a></li><li><a href="https://www.zbhgis.com/tools" target="_blank" rel="noopener">{ico_tools}工具</a></li><li><a href="https://www.zbhgis.com/about" target="_blank" rel="noopener">{ico_info}关于</a></li></ul></li>
 </ul>
 <details class="mnav-m">
@@ -332,7 +339,7 @@ def page_shell(cfg: dict, title: str, body: str, depth: int = 0, gh_url: str = "
 <li><a href="/weekly/"{cur_w}>每周速递</a></li>
 <li><a href="/statistics/"{cur_s}>全站统计</a></li>
 <li><a href="/about/"{cur_a}>关于本站</a></li>
-<li><a href="/en/" hreflang="en" lang="en">English</a></li>
+<li><a href="{en_path or '/en/'}" hreflang="en" lang="en">English</a></li>
 <li class="mnav-dd-sep" role="separator"></li>
 <li><a href="https://www.zbhgis.com/" rel="noopener" target="_blank">主站</a></li>
 <li><a href="https://article.zbhgis.com/" rel="noopener" target="_blank">文章</a></li>
@@ -544,7 +551,8 @@ def cover_src(cover: str, up: str = "") -> str:
         return ""
     if c.startswith(("http://", "https://")):
         return c
-    return f"{up}assets/{c}?v={asset_ver(c)}"
+    prefix = up if up else "/"
+    return f"{prefix}assets/{c}?v={asset_ver(c)}"
 
 
 def card_html(p: dict) -> str:
@@ -557,6 +565,8 @@ def card_html(p: dict) -> str:
     tip = esc(alt) if alt else esc(p.get('title'))
     cov = (p.get("cover") or "").strip()
     ctb = (p.get("cover_thumb") or "").strip()
+    if ctb and not ctb.startswith(("http://", "https://", "//")):
+        ctb = "/" + ctb.lstrip("/")
     ctw, cth = p.get("cover_thumb_w") or 0, p.get("cover_thumb_h") or 0
     dims = f' width="{ctw}" height="{cth}"' if ctw and cth else ""
     # alt 带题名（此前全是「封面图」——图片检索与无障碍都拿不到信息，截 40 字防超长中文标题）
@@ -894,7 +904,7 @@ def build_detail(cfg: dict, items: list, idx: int) -> str:
     # 让图片区加载完成前就占住高度，不把下方引用条推来推去（CLS）
     fig_src = disp or cover_src(cov, "../")
     fig_dims = f' width="{dw}" height="{dh}"' if (disp and dw and dh) else ""
-    fig_lb = f' data-lightbox-src="{esc(cov)}"' if disp else ""
+    fig_lb = f' data-lightbox-src="{esc(cover_src(cov))}"' if disp else ""
     fig_sec = (f'<section class="sec">{sech("图表")}'
                f'<figure class="p-cover"><img src="{esc(fig_src)}"{fig_lb}{fig_dims} '
                f'alt="{fig_alt}"></figure></section>') if cov else ""
@@ -1015,14 +1025,30 @@ def build_detail(cfg: dict, items: list, idx: int) -> str:
         bc_html = json.dumps(bc, ensure_ascii=False).replace("<", "\\u003c")
         ld_block += '<script type="application/ld+json">' + bc_html + "</script>"
     body = body + ld_block
+    paper_url = base + f"/{p['id']}/" if base else ""
+    cite_rows = [("citation_title", p.get("title") or "")]
+    cite_rows += [("citation_author", str(a).strip()) for a in (p.get("authors") or []) if str(a).strip()]
+    if jnl:
+        cite_rows.append(("citation_journal_title", jnl))
+    if p.get("published") or p.get("year"):
+        cite_rows.append(("citation_publication_date", str(p.get("published") or p.get("year"))[:10].replace("-", "/")))
+    if p.get("doi"):
+        cite_rows.append(("citation_doi", str(p["doi"]).strip()))
+    if zh_abs or en_abs:
+        cite_rows.append(("citation_abstract", zh_abs or en_abs))
+    if paper_url:
+        cite_rows += [("citation_fulltext_html_url", paper_url), ("citation_language", "zh-CN")]
+    cite_html = "\n".join(f'<meta name="{esc(k)}" content="{esc(v)}">' for k, v in cite_rows if v)
     return page_shell(cfg, seo_title, body, depth=1,
                       gh_url=f"https://github.com/{cfg.get('owner') or 'OWNER'}/{cfg['repo']}",
                       description=desc, path=f"/{p['id']}/", og_type="article",
+                      en_path=f"/en/paper/{p['id']}/",
                       og_image=og_image, rstyle="accent",
                       keywords=", ".join(kw_all[:10]),
                       og_article={"published": p.get("published") or "", "section": jnl,
                                   "tags": kw_all[:8]},
                       og_image_alt=f"{display_title(p)}（{jshort}）封面 / 图形摘要",
+                      extra_head=cite_html,
                       extra_assets=["image-lightbox.js", "article-toc.js"])
 
 
@@ -1139,7 +1165,7 @@ def build_stats_page(cfg: dict, items: list) -> str:
         ld_stats = '<script type="application/ld+json">' + json.dumps(
             ld, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
     return page_shell(cfg, f"全站统计 · {cfg['title']}", body + ld_stats, depth=1, path="/statistics/",
-                      description=stats_desc,
+                      description=stats_desc, en_path="/en/statistics/",
                       extra_assets=["stats-data.js", "stats.js"])
 
 
@@ -1558,6 +1584,7 @@ def build_weekly(cfg: dict) -> tuple[list[str], list[dict]]:
         html_txt = page_shell(cfg, f"{p['title']} · {cfg['title']}", body + ld_w_block, depth=2,
                               description=(f"{p['title']}｜{p['summary']}" if p.get("summary") else p["title"]),
                               path=f"/weekly/{p['slug']}/",
+                              en_path=f"/en/weekly/{p['slug']}/",
                               og_type="article", og_image=p["og_image"], bare=True,
                               rstyle="plain",
                               keywords="宏观生物多样性, 每周速递, Nature, Science, Cell 系列精选",
@@ -1689,7 +1716,7 @@ def build_weekly(cfg: dict) -> tuple[list[str], list[dict]]:
     (SITE / "weekly" / "index.html").write_text(
         page_shell(cfg, f"每周速递 · {cfg['title']}", body + ld_c_block, depth=1,
                    description=f"Nature / Science / Cell 系列大尺度生物多样性研究每周精选，共 {n_week} 期。",
-                   path="/weekly/"), encoding="utf-8")
+                   path="/weekly/", en_path="/en/weekly/"), encoding="utf-8")
     # 过期的周报页目录（期次被删后的残留）→ 改名移入 site_trash/，绝不原地删除
     #（与上面过期详情页同一模式：shutil.rmtree 会触发沙箱批量删除保护，纯改名无此问题）
     trash = ROOT / "site_trash"
@@ -2008,9 +2035,17 @@ def main() -> int:
         "tg": p.get("tags") or [],
         "doi": p.get("doi") or "",
         # cv = 封面（可选）：本地路径带 ?v= 防缓存；外链（http 开头）原样直显
-        # ct = 缩略外链（可选，图床 webp）：卡片优先用，加载失败回退 cv（data-full）
+        # ct = 缩略图（可选，图床 webp）：卡片优先用，加载失败回退 cv（data-full）。
+        # 本地缩略图必须转成站点根绝对路径：papers-data.js 同时被 /en/papers/、
+        # /search/ 消费，写相对路径 "assets/..." 会被解析到子目录下造成 404。
         "cv": cover_src(p.get("cover") or ""),
-        "ct": (p.get("cover_thumb") or "").strip(),
+        "ct": (
+            (lambda c: c if c.startswith(("http://", "https://", "//")) else "/" + c.lstrip("/"))
+            ((p.get("cover_thumb") or "").strip())
+            if (p.get("cover_thumb") or "").strip()
+            else ""
+        ),
+        # cv 已在 cover_src 内统一为站点根绝对路径（默认 /assets/...）；
         "ctw": p.get("cover_thumb_w") or 0,
         "cth": p.get("cover_thumb_h") or 0,
     } for p in items]
@@ -2091,15 +2126,32 @@ def main() -> int:
         urls += [("/weekly/", wk_lastmod, "weekly", "0.8")]
         urls += [("/weekly/" + w["slug"] + "/", wk_dates[w["slug"]], "yearly", "0.7")
                  for w in weekly_index]
+
+        def zh_pair_links(zh_path: str, en_path: str) -> str:
+            zh_loc, en_loc = base + zh_path, base + en_path
+            return (f'<xhtml:link rel="alternate" hreflang="zh-CN" href="{zh_loc}"/>'
+                    f'<xhtml:link rel="alternate" hreflang="en" href="{en_loc}"/>'
+                    f'<xhtml:link rel="alternate" hreflang="x-default" href="{zh_loc}"/>')
+
+        zh_en_paths = {
+            "/": "/en/",
+            "/statistics/": "/en/statistics/",
+            "/about/": "/en/about/",
+            "/weekly/": "/en/weekly/",
+        }
+        for w in weekly_index:
+            zh_en_paths[f"/weekly/{w['slug']}/"] = f"/en/weekly/{w['slug']}/"
         sm = ['<?xml version="1.0" encoding="UTF-8"?>',
               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
-              ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
+              ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
+              ' xmlns:xhtml="http://www.w3.org/1999/xhtml">']
         for u, lm, cf, pr in urls:
             lm_xml = f"<lastmod>{lm}</lastmod>" if lm else ""
+            alt_xml = zh_pair_links(u, zh_en_paths[u]) if u in zh_en_paths else ""
             sm.append(f"<url><loc>{base}{u}</loc>{lm_xml}"
-                      f"<changefreq>{cf}</changefreq><priority>{pr}</priority></url>")
+                      f"<changefreq>{cf}</changefreq><priority>{pr}</priority>{alt_xml}</url>")
         # 文献详情页：附封面图 image:loc，让 Google 图片搜索能发现封面
-        # （封面在站内 assets/covers/ 或外链；外链原样使用）
+        # （封面在站内 assets/covers/ 或外链；外链原样使用），并与英文详情页互标 hreflang
         for p in items:
             lm = (p.get("added") or "").split("T")[0] or today
             img_xml = ""
@@ -2110,21 +2162,51 @@ def main() -> int:
                 img_xml = (f"<image:image><image:loc>{esc(loc)}</image:loc>"
                            f"<image:title>{esc(display_title(p))}</image:title>"
                            f"<image:caption>{esc(cap)}</image:caption></image:image>")
+            alt_xml = zh_pair_links(f"/{p['id']}/", f"/en/paper/{p['id']}/")
             sm.append(f"<url><loc>{base}/{p['id']}/</loc><lastmod>{lm}</lastmod>"
-                      f"<changefreq>monthly</changefreq><priority>0.8</priority>{img_xml}</url>")
+                      f"<changefreq>monthly</changefreq><priority>0.8</priority>{alt_xml}{img_xml}</url>")
         sm.append("</urlset>")
         (SITE / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
-        # sitemap-en.xml：英文页专用索引，附 en/zh-CN/x-default 互指；中文 sitemap.xml 保持原样
+        # sitemap-en.xml：英文页专用索引，附 en/zh-CN/x-default 互指
         sm_en = ['<?xml version="1.0" encoding="UTF-8"?>',
                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
                  ' xmlns:xhtml="http://www.w3.org/1999/xhtml">']
         for loc, zh_loc, lm in [(base + "/en/", base + "/", home_lastmod),
-                                (base + "/en/about/", base + "/about/", about_en_lastmod)]:
+                                (base + "/en/about/", base + "/about/", about_en_lastmod),
+                                (base + "/en/statistics/", base + "/statistics/", home_lastmod)]:
             lm_xml = f"<lastmod>{lm}</lastmod>" if lm else ""
             links = (f'<xhtml:link rel="alternate" hreflang="en" href="{loc}"/>'
                      f'<xhtml:link rel="alternate" hreflang="zh-CN" href="{zh_loc}"/>'
                      f'<xhtml:link rel="alternate" hreflang="x-default" href="{zh_loc}"/>')
             sm_en.append(f"<url><loc>{loc}</loc>{lm_xml}{links}</url>")
+        sm_en.append(f"<url><loc>{base}/en/papers/</loc><lastmod>{home_lastmod}</lastmod>"
+                     f"<changefreq>weekly</changefreq><priority>0.9</priority></url>")
+        if weekly_index:
+            loc = base + "/en/weekly/"
+            zh_loc = base + "/weekly/"
+            links = (f'<xhtml:link rel="alternate" hreflang="en" href="{loc}"/>'
+                     f'<xhtml:link rel="alternate" hreflang="zh-CN" href="{zh_loc}"/>'
+                     f'<xhtml:link rel="alternate" hreflang="x-default" href="{zh_loc}"/>')
+            sm_en.append(f"<url><loc>{loc}</loc><lastmod>{home_lastmod}</lastmod>"
+                         f"<changefreq>weekly</changefreq><priority>0.8</priority>{links}</url>")
+            for w in weekly_index:
+                lm = str(w.get("date") or home_lastmod).strip() or today
+                loc = base + f"/en/weekly/{w['slug']}/"
+                zh_loc = base + f"/weekly/{w['slug']}/"
+                links = (f'<xhtml:link rel="alternate" hreflang="en" href="{loc}"/>'
+                         f'<xhtml:link rel="alternate" hreflang="zh-CN" href="{zh_loc}"/>'
+                         f'<xhtml:link rel="alternate" hreflang="x-default" href="{zh_loc}"/>')
+                sm_en.append(f"<url><loc>{loc}</loc><lastmod>{lm}</lastmod>"
+                             f"<changefreq>monthly</changefreq><priority>0.7</priority>{links}</url>")
+        for p in items:
+            lm = str(p.get("added") or p.get("published") or p.get("year") or "").split("T")[0] or today
+            loc = f"{base}/en/paper/{p['id']}/"
+            zh_loc = f"{base}/{p['id']}/"
+            links = (f'<xhtml:link rel="alternate" hreflang="en" href="{loc}"/>'
+                     f'<xhtml:link rel="alternate" hreflang="zh-CN" href="{zh_loc}"/>'
+                     f'<xhtml:link rel="alternate" hreflang="x-default" href="{zh_loc}"/>')
+            sm_en.append(f"<url><loc>{loc}</loc><lastmod>{lm}</lastmod>"
+                         f"<changefreq>monthly</changefreq><priority>0.8</priority>{links}</url>")
         sm_en.append("</urlset>")
         (SITE / "sitemap-en.xml").write_text("\n".join(sm_en) + "\n", encoding="utf-8")
         # llms.txt / llms-full.txt（GEO）：分两层，与 llms.txt 规范一致 ——
@@ -2215,7 +2297,7 @@ def main() -> int:
                 ab = ab[:260].rsplit(" ", 1)[0] + "…"
             kw = ", ".join(str(k) for k in (p.get("keywords") or [])[:6])
             meta = " · ".join(x for x in [f"{j} {yr}".strip(), ty, ("DOI: " + doi) if doi else ""] if x)
-            line = f"- [{md_safe(title)}]({base}/{p['id']}/) — {meta}"
+            line = f"- [{md_safe(title)}]({base}/en/paper/{p['id']}/) — {meta}"
             if ab:
                 line += f". Abstract: {md_safe(ab)}"
             if kw:
@@ -2228,12 +2310,16 @@ def main() -> int:
 > Metadata comes from Crossref and OpenAlex; original titles, authors, journals and abstracts are in English.
 > English landing page: {base}/en/
 > English About page: {base}/en/about/
-> Interactive library (Chinese interface): {base}/
+> English interactive library: {base}/en/papers/
+> Chinese interactive library: {base}/
 > Machine-readable index: {base}/sitemap-en.xml · sibling Chinese index: {base}/llms.txt
 
 ## English pages
 
 - [MacroBiodiv English home]({base}/en/): overview, recent English paper cards, browse by journal and article type
+- [English paper library]({base}/en/papers/): search, filter and sort all {len(items)} papers by title, author, journal, article type and year
+- [English weekly digest]({base}/en/weekly/): all {n_weekly_en} curated issues in English, full text archived by month
+- [Library statistics]({base}/en/statistics/): journals, article types, publication years and keyword distributions for all {len(items)} papers
 - [About MacroBiodiv]({base}/en/about/): scope, paper selection, metadata sources, citation and copyright notes
 
 ## Journals
@@ -2250,13 +2336,15 @@ def main() -> int:
 
 ## Using the interactive library
 
-- Library home: {base}/ — filter by tag, journal, article type and date; 30 per page.
+- English library: {base}/en/papers/ — search and filter by journal, article type, year and keyword; 24 per page.
+- Chinese library: {base}/ — filter by tag, journal, article type and date; 30 per page.
 - Search: {base}/search/?q=<keyword> matches title, author, DOI, journal and abstract text.
 - Weekly digest: {base}/weekly/ — {n_weekly_en} curated issues archived by month.
+- English weekly digest: {base}/en/weekly/ — all issues translated into English with the same slugs.
 - Statistics: {base}/statistics/ — keyword, journal and year distributions.
-- Paper records: {base}/<id>/ — metadata, English abstract, citation export, BibTeX and DOI link.
+- English paper records: {base}/en/paper/<id>/ — metadata, English abstract, citation and DOI link.
+- Chinese paper records: {base}/<id>/ — metadata, bilingual abstract, citation export, BibTeX and DOI link.
 - Feed subscriptions: {base}/atom.xml and {base}/weekly.xml (Atom).
-- Interface labels and translated abstracts in the interactive library are currently in Chinese; filter links from this index pass the original values.
 
 ## Citation and copyright
 
@@ -2341,10 +2429,12 @@ def main() -> int:
         nf_body = ('<header class="site"><h1 class="home-title">404</h1>'
                    '<p class="lede">页面不存在或已移动。</p>'
                    '<p><a href="/">返回文献库首页</a> · <a href="/search/">全站搜索</a></p></header>')
-        (SITE / "404.html").write_text(
-            page_shell(cfg, f"页面不存在 · {cfg['title']}", nf_body, path="/404.html",
-                       noindex=True),
-            encoding="utf-8")
+        nf_html = page_shell(cfg, f"页面不存在 · {cfg['title']}", nf_body, path="/404.html",
+                             noindex=True)
+        nf_html = nf_html.replace('</head>',
+            '<script>if (/^\\/en(?:\\/|$)/.test(location.pathname)) '
+            'location.replace("/en/404.html");</script>\n</head>', 1)
+        (SITE / "404.html").write_text(nf_html, encoding="utf-8")
         # IndexNow key 文件：与主站 zbhgis.com 共用同一把 key（IndexNow 允许同一
         # 所有者在多个站点托管同一 key 文件）。ping-search.sh 推送前探测本地址可达。
         key_file = ROOT / "deploy" / "indexnow.key"

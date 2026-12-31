@@ -16,7 +16,7 @@ The library includes Chinese-language abstract summaries produced by a large lan
 
 ## How do I find papers?
 
-The full-site search supports title, author, DOI and abstract text, including the weekly digests. The library home can be filtered by tag, journal and year, and filtered or sorted results can be shared directly by URL.
+The full-site search supports title, author, DOI and abstract text, including the weekly digests. The [English library](https://macrobiodiv.zbhgis.com/en/papers/) supports free-text search plus journal, article-type and year filters, while the Chinese library home can be filtered by tag, journal and year; filtered or sorted results can be shared directly by URL.
 
 ## What is the "Weekly Digest"?
 
@@ -40,7 +40,7 @@ Yes. It is statically generated, and the code is released under the MIT licence 
 
 ## Is an English interface available?
 
-The English landing page and this About page are available now. The interactive library's interface and translated abstracts are currently in Chinese; every paper record preserves the original English title, authors, journal metadata and abstract, and English metadata is collected in the [English index](https://macrobiodiv.zbhgis.com/llms-en.txt). A full English library interface is planned as a later step.
+Yes. The English [paper library](https://macrobiodiv.zbhgis.com/en/papers/) offers search, journal/type/year filters, five sort orders and pagination, with 421 English paper records at `/en/paper/<id>/` containing the original English titles, authors, journal metadata, keywords and abstracts. The Chinese interface remains available for translated abstract summaries. An English index for AI crawlers is available at [llms-en.txt](https://macrobiodiv.zbhgis.com/llms-en.txt).
 
 # A note
 
