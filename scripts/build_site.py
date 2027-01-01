@@ -2584,6 +2584,10 @@ def main() -> int:
     from build_en import build_en_pages
     build_en_pages(cfg, items, weekly_index)
 
+    # SEO/i18n 规范化：四语互指 hreflang + title/description 长度（先于 rail 注入以同步 .gz）
+    from fix_seo_i18n import main as fix_seo_i18n
+    fix_seo_i18n()
+
     # 右侧工具栏语言切换（zh/en/es/fr 全站 .fab 最上方）
     from inject_rail_lang import inject_rail_lang
     rail_stats = inject_rail_lang()

@@ -155,10 +155,91 @@ def widget_html(loc: str, links: dict[str, str]) -> str:
         )
     return (
         '<details class="lang-fab" data-lang-fab>'
-        f'<summary class="tbtn lang-fab-btn" title="{title}" aria-label="{title}">{ICON}</summary>'
-        f'<div class="lang-fab-menu" role="menu" aria-label="{menu_label}">{"".join(items)}</div>'
+        f'<summary class="tbtn lang-fab-btn" title="{title}" aria-label="{title}" aria-haspopup="menu" aria-controls="lang-fab-menu" aria-expanded="false">{ICON}</summary>'
+        f'<div class="lang-fab-menu" id="lang-fab-menu" role="menu" aria-label="{menu_label}">{"".join(items)}</div>'
         "</details>"
     )
+
+
+RAIL_SEARCH_LABEL = {
+    "zh": "全站搜索",
+    "en": "Search the site",
+    "es": "Buscar en el sitio",
+    "fr": "Rechercher sur le site",
+}
+RAIL_HOME_LABEL = {
+    "zh": "返回首页",
+    "en": "Home",
+    "es": "Inicio",
+    "fr": "Accueil",
+}
+SEARCH_ICON = (
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">'
+    '<circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg>'
+)
+HOME_ICON = (
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M2.5 8 8 3l5.5 5M4 7v6h8V7"/></svg>'
+)
+
+
+def _rail_kind(el: str) -> str:
+    head = el[: el.find(">") + 1]
+    cls = re.search(r'class="([^"]*)"', head)
+    cls = cls.group(1) if cls else ""
+    ident = re.search(r'id="([^"]*)"', head)
+    ident = ident.group(1) if ident else ""
+    href = re.search(r'href="([^"]*)"', head)
+    href = href.group(1) if href else ""
+    if "lang-fab" in cls:
+        return "lang"
+    if "tbtn-fs" in cls or ident == "fsBtn":
+        return "fs"
+    if ident == "themeBtn":
+        return "theme"
+    if ident == "topBtn":
+        return "top"
+    if "github.com" in href:
+        return "github"
+    if href and "search" in href:
+        return "search"
+    if href and re.fullmatch(r"/(?:(?:en|es|fr)/)?", href):
+        return "home"
+    return "other"
+
+
+def normalize_rail(text: str, loc: str) -> str:
+    """Unify every .fab rail to the same item set and order across zh/en/es/fr:
+    lang (injected separately) -> search -> home -> github -> A -> theme -> top."""
+    m = re.search(r'<div class="fab"[^>]*>', text)
+    if not m:
+        return text
+    end = text.find("</div>", m.end())
+    if end == -1:
+        return text
+    inner = text[m.end():end]
+    buckets: dict[str, list[str]] = {k: [] for k in ("lang", "search", "home", "github", "fs", "theme", "top", "other")}
+    for match in re.finditer(r"<(a|button)\b[^>]*>[\s\S]*?</\1>", inner, flags=re.I):
+        el = match.group(0)
+        buckets[_rail_kind(el)].append(el)
+    if not buckets["search"]:
+        prefix = "" if loc == "zh" else f"/{loc}"
+        label = html.escape(RAIL_SEARCH_LABEL[loc], quote=True)
+        buckets["search"].append(
+            f'<a class="tbtn" href="{prefix}/search/" title="{label}" aria-label="{label}">{SEARCH_ICON}</a>'
+        )
+    if not buckets["home"]:
+        label = html.escape(RAIL_HOME_LABEL[loc], quote=True)
+        buckets["home"].append(
+            f'<a class="tbtn" href="{HOME[loc]}" title="{label}" aria-label="{label}">{HOME_ICON}</a>'
+        )
+    parts = []
+    for key in ("search", "home", "github", "fs", "theme", "top"):
+        if buckets[key]:
+            parts.append(buckets[key][0])
+    parts.extend(buckets["other"])
+    new_inner = "\n" + "\n".join(parts) + "\n"
+    return text[: m.end()] + new_inner + text[end:]
 
 
 def make_version_syncer(assets: Path):
@@ -212,6 +293,7 @@ def inject_rail_lang() -> dict[str, int]:
         text = re.sub(r'\s*<link[^>]+href="/assets/lang-fab\.css[^"]*"[^>]*>', "", text, count=1)
         text = re.sub(r'\s*<script[^>]+src="/assets/lang-fab\.js[^"]*"[^>]*></script>', "", text, count=1)
         text = re.sub(r'<details class="lang-fab"[\s\S]*?</details>\s*', "", text, count=1)
+        text = normalize_rail(text, loc)
         m = re.search(r'<div class="fab"[^>]*>', text)
         if not m or "</head>" not in text or "</body>" not in text:
             stats["skipped"] += 1
