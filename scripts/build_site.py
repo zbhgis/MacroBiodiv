@@ -935,6 +935,9 @@ def build_detail(cfg: dict, items: list, idx: int) -> str:
     en_abs = (p.get("abstract") or "").strip()
     seo_title = f"{display_title(p)} · {jshort}" if jshort else f"{display_title(p)} · {cfg['title']}"
     desc = f"{display_title(p)}｜{jshort} {p.get('year') or ''}".strip()
+    if len(desc) < 50:
+        # 中文标题较短时补足摘要，避免搜索结果只剩标题+期刊名
+        desc = f"{desc}｜宏观生态学与生物多样性文献速递，含中文摘要、期刊信息与原文 DOI。"
     lead = zh_abs or en_abs
     if lead:
         # 摘要节选优先落在句末（约 110 字内）——[:120] 硬切会把断在半句的尾巴发给引擎；
@@ -1147,7 +1150,7 @@ def build_stats_page(cfg: dict, items: list) -> str:
 </div>
 <p class="st-cta">想找某篇文献？<a href="../search/">去全站搜索</a>，或回<a href="../">文献库首页</a>按标签与期刊浏览。</p>"""
     stats_desc = (f"全站统计：{len(items)} 篇文献的期刊分布、发表年份、"
-                  "文章类型、标签与高频词，以及每周速递概览。")
+                  "文章类型、标签与高频词，以及每周速递概览，助你快速了解宏观生态学与生物多样性研究动态。")
     base = (cfg.get("site_url") or "").rstrip("/")
     ld_stats = ""
     if base:
@@ -1269,7 +1272,7 @@ def build_rss_page(cfg: dict, items: list) -> str:
 </div>
 """
     rss_desc = ("按期刊与文章类型生成专属 RSS 订阅链接，"
-                "文献库更新时自动推送到你的 RSS 阅读器。")
+                "文献库更新时自动推送到你的 RSS 阅读器，支持多条件组合筛选。")
     ld_rss = ""
     if base:
         ld = {
@@ -1715,7 +1718,7 @@ def build_weekly(cfg: dict) -> tuple[list[str], list[dict]]:
     (SITE / "weekly").mkdir(parents=True, exist_ok=True)
     (SITE / "weekly" / "index.html").write_text(
         page_shell(cfg, f"每周速递 · {cfg['title']}", body + ld_c_block, depth=1,
-                   description=f"Nature / Science / Cell 系列大尺度生物多样性研究每周精选，共 {n_week} 期。",
+                   description=f"Nature / Science / Cell 系列大尺度生物多样性研究每周精选，共 {n_week} 期，每期含中文摘要、期刊信息与原文 DOI。",
                    path="/weekly/", en_path="/en/weekly/"), encoding="utf-8")
     # 过期的周报页目录（期次被删后的残留）→ 改名移入 site_trash/，绝不原地删除
     #（与上面过期详情页同一模式：shutil.rmtree 会触发沙箱批量删除保护，纯改名无此问题）
