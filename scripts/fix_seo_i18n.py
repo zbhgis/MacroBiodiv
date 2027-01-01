@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import gzip
 import html
+import json
 import re
 from pathlib import Path
 
@@ -89,6 +90,144 @@ def replace_hreflang(doc: str, links: list[tuple[str, str]]) -> str:
     if m:
         return doc[:m.start()] + block + doc[m.start():]
     return doc
+
+
+OG_LOCALE = {"zh": "zh_CN", "en": "en_US", "es": "es_ES", "fr": "fr_FR"}
+HREFLANG_TO_OG = {"zh-CN": "zh_CN", "en": "en_US", "es": "es_ES", "fr": "fr_FR"}
+SEARCH_PREFIX = {"zh": "", "en": "/en", "es": "/es", "fr": "/fr"}
+
+
+def ensure_og_meta(doc: str, loc: str, links: list[tuple[str, str]]) -> tuple[str, bool]:
+    """Ensure og:locale / og:locale:alternate / og:image:alt are complete.
+
+    Core ZH pages historically had no og:locale at all and several EN/localized
+    pages missed alternates; derive alternates from the resolved hreflang set so
+    Open Graph and hreflang always agree.
+    """
+    own = OG_LOCALE.get(loc)
+    if not own:
+        return doc, False
+    changed = False
+    tag_re = r'<meta\b[^>]*property=["\']og:locale["\'][^>]*>'
+    if re.search(tag_re, doc, re.I):
+        def _repl_locale(m):
+            nonlocal changed
+            tag = m.group(0)
+            if re.search(r'content=["\']' + re.escape(own) + r'["\']', tag, re.I):
+                return tag
+            changed = True
+            if re.search(r'content=["\']', tag, re.I):
+                return re.sub(r'content=["\'][^"\']*["\']', f'content="{own}"', tag, count=1, flags=re.I)
+            return tag[:-1] + f' content="{own}">'
+
+        doc = re.sub(tag_re, _repl_locale, doc, count=1, flags=re.I)
+    else:
+        new_tag = f'<meta property="og:locale" content="{own}">'
+        anchor = (re.search(r'<meta\b[^>]*property=["\']og:site_name["\'][^>]*>', doc, re.I)
+                  or re.search(r'<meta\b[^>]*property=["\']og:title["\'][^>]*>', doc, re.I))
+        if anchor:
+            doc = doc[:anchor.end()] + "\n" + new_tag + doc[anchor.end():]
+            changed = True
+
+    alts: list[str] = []
+    if links:
+        for hl, _href in links:
+            og = HREFLANG_TO_OG.get(hl)
+            if og and og != own and og not in alts:
+                alts.append(og)
+    else:
+        # 没有 hreflang 互指的单语页（如 /rss/）不应声明不存在的其他语言版本
+        stripped = re.sub(
+            r'\n?<meta\b[^>]*property=["\']og:locale:alternate["\'][^>]*>',
+            '', doc, flags=re.I,
+        )
+        if stripped != doc:
+            doc = stripped
+            changed = True
+    if alts:
+        stripped = re.sub(
+            r'\n?<meta\b[^>]*property=["\']og:locale:alternate["\'][^>]*>',
+            '', doc, flags=re.I,
+        )
+        if stripped != doc:
+            doc = stripped
+            changed = True
+        alt_block = "".join(
+            f'\n<meta property="og:locale:alternate" content="{og}">' for og in alts
+        )
+        m = re.search(r'<meta\b[^>]*property=["\']og:locale["\'][^>]*>', doc, re.I)
+        if m:
+            doc = doc[:m.end()] + alt_block + doc[m.end():]
+            changed = True
+
+    if not re.search(r'<meta\b[^>]*property=["\']og:image:alt["\']', doc, re.I):
+        alt = ""
+        tm = re.search(r'<meta\b[^>]*property=["\']og:title["\'][^>]*content=["\']([^"\']*)', doc, re.I)
+        if tm:
+            alt = html.unescape(tm.group(1))
+        if not alt:
+            tm = re.search(r'<title>(.*?)</title>', doc, re.S | re.I)
+            if tm:
+                alt = html.unescape(re.sub(r'<[^>]+>', '', tm.group(1))).strip()
+        if alt:
+            esc_alt = html.escape(alt, quote=True)
+            img_m = re.search(r'<meta\b[^>]*property=["\']og:image["\'][^>]*>', doc, re.I)
+            alt_tag = f'<meta property="og:image:alt" content="{esc_alt}">'
+            if img_m:
+                doc = doc[:img_m.end()] + "\n" + alt_tag + doc[img_m.end():]
+            else:
+                doc = doc.replace("</head>", alt_tag + "\n</head>", 1)
+            changed = True
+    return doc, changed
+
+
+def ensure_web_site_search_action(doc: str, loc: str) -> tuple[str, bool]:
+    """Add localized SearchAction to any WebSite JSON-LD node missing it."""
+    prefix = SEARCH_PREFIX.get(loc)
+    if prefix is None:
+        return doc, False
+    url_template = f"{SITE_URL}{prefix}/search/?q={{search_term_string}}"
+    changed = False
+    pattern = re.compile(
+        r'(<script[^>]*type=["\']application/ld\+json["\'][^>]*>)(.*?)(</script>)',
+        re.S | re.I,
+    )
+
+    def _repl_script(m):
+        nonlocal changed
+        try:
+            data = json.loads(m.group(2))
+        except Exception:
+            return m.group(0)
+        if isinstance(data, list):
+            nodes = data
+        elif isinstance(data, dict) and isinstance(data.get("@graph"), list):
+            nodes = data["@graph"]
+        elif isinstance(data, dict):
+            nodes = [data]
+        else:
+            return m.group(0)
+        touched = False
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+            typ = node.get("@type")
+            is_site = (typ == "WebSite") or (isinstance(typ, list) and "WebSite" in typ)
+            if is_site and not node.get("potentialAction"):
+                node["potentialAction"] = {
+                    "@type": "SearchAction",
+                    "target": {"@type": "EntryPoint", "urlTemplate": url_template},
+                    "query-input": "required name=search_term_string",
+                }
+                touched = True
+        if not touched:
+            return m.group(0)
+        changed = True
+        out = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        return m.group(1) + out + m.group(3)
+
+    doc = pattern.sub(_repl_script, doc)
+    return doc, changed
 
 
 # --------------------------------------------------------------------------
@@ -365,7 +504,7 @@ def process_page(path: Path, stats: dict) -> None:
     orig = doc
     loc, url = file_url(path)
     key = None
-    if rel != "404.html" and not rel.endswith("/404.html") and rel != "404.html":
+    if rel != "404.html" and not rel.endswith("/404.html"):
         key = _key_for(loc, url, split_local)
         links = alternates_for(key, url_exists)
         if links:
@@ -373,6 +512,12 @@ def process_page(path: Path, stats: dict) -> None:
             if new_doc != doc:
                 stats["hreflang_pages"] += 1
                 doc = new_doc
+        doc, og_changed = ensure_og_meta(doc, loc, links)
+        if og_changed:
+            stats["og_pages"] += 1
+        doc, action_changed = ensure_web_site_search_action(doc, loc)
+        if action_changed:
+            stats["search_action_pages"] += 1
 
     if not IS_GEO:
         upgraded = upgrade_main_landmark(doc)
@@ -424,14 +569,16 @@ def process_page(path: Path, stats: dict) -> None:
 
 def main() -> int:
     stats = {"pages": 0, "changed": 0, "hreflang_pages": 0,
-             "title_changed": 0, "desc_changed": 0, "main_upgraded": 0}
+             "title_changed": 0, "desc_changed": 0, "main_upgraded": 0,
+             "og_pages": 0, "search_action_pages": 0}
     for path in sorted(SITE.rglob("*.html")):
         if "/assets/" in path.as_posix():
             continue
         stats["pages"] += 1
         process_page(path, stats)
     print(f"· SEO/i18n 规范化：{stats['changed']}/{stats['pages']} 页更新"
-          f"（hreflang {stats['hreflang_pages']}，标题 {stats['title_changed']}，"
+          f"（hreflang {stats['hreflang_pages']}，OG {stats['og_pages']}，"
+          f"SearchAction {stats['search_action_pages']}，标题 {stats['title_changed']}，"
           f"描述 {stats['desc_changed']}，main 地标 {stats.get('main_upgraded', 0)}）")
     return 0
 
