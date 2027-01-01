@@ -2584,6 +2584,11 @@ def main() -> int:
     from build_en import build_en_pages
     build_en_pages(cfg, items, weekly_index)
 
+    # 右侧工具栏语言切换（zh/en/es/fr 全站 .fab 最上方）
+    from inject_rail_lang import inject_rail_lang
+    rail_stats = inject_rail_lang()
+    print(f"· 语言切换按钮 {rail_stats['injected']} 页（同步 .gz {rail_stats['gz']}）")
+
     precompress(SITE)
 
     pages = max(1, -(-len(items) // PAGE_SIZE))

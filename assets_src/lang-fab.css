@@ -1,0 +1,17 @@
+/* 右侧工具栏 · 语言切换（固定在 .fab 最上方） */
+.lang-fab{position:relative;display:flex}
+.lang-fab>summary{list-style:none}
+.lang-fab>summary::-webkit-details-marker{display:none}
+.lang-fab>summary::marker{content:""}
+.lang-fab[open]>.tbtn{color:var(--accent);border-color:var(--accent)}
+.lang-fab-menu{position:absolute;right:calc(100% + 10px);top:0;z-index:60;display:none;flex-direction:column;gap:2px;min-width:154px;padding:6px;border:1px solid var(--panel-line);border-radius:12px;background:var(--panel);box-shadow:0 16px 38px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lang-fab[open] .lang-fab-menu{display:flex}
+.lang-fab-menu a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 10px;border-radius:8px;color:var(--dim);font-family:var(--sans,'Helvetica Neue',Arial,sans-serif);font-size:13px;font-weight:500;line-height:1.25;text-decoration:none;white-space:nowrap;transition:color .16s,background-color .16s}
+.lang-fab-menu a:hover{color:var(--text);background:var(--card2)}
+.lang-fab-menu a[aria-current="true"]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.lang-fab-code{font-family:var(--mono,'SFMono-Regular',Consolas,monospace);font-size:10px;letter-spacing:.08em;opacity:.65}
+@media (max-width:640px){
+  .fab>.lang-fab{order:-1}
+  .lang-fab-menu{left:0;right:auto;top:auto;bottom:calc(100% + 10px)}
+}
+@media print{.lang-fab{display:none!important}}
