@@ -1961,7 +1961,7 @@ def main() -> int:
         # 与下方周报清理的 live 比对同一写法；空库时 live 为空集，详情页全部照搬。
         live = {p["id"] for p in items}
         for d in SITE.iterdir():
-            if (d.is_dir() and d.name not in ("assets", "search", "weekly", "statistics", "about", "rss", "en")
+            if (d.is_dir() and d.name not in ("assets", "search", "weekly", "statistics", "about", "rss", "en", "es", "fr")
                     and d.name not in live
                     and (d / "index.html").exists()):
                 trash.mkdir(parents=True, exist_ok=True)
