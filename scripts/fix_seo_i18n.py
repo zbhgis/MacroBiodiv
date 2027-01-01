@@ -506,6 +506,57 @@ def sync_gz(path: Path) -> None:
         fh.write(path.read_bytes())
 
 
+def enrich_scholarly_articles(doc: str) -> tuple[str, int]:
+    """Complete ScholarlyArticle JSON-LD fields across zh/en/es/fr paper pages."""
+    meta_m = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', doc, re.I)
+    fallback_desc = html.unescape(meta_m.group(1)).strip() if meta_m else ""
+    kws: list[str] = []
+    for km in re.finditer(r'<span[^>]*class="[^"]*\ben-kw\b[^"]*"[^>]*>(.*?)</span>', doc, re.S | re.I):
+        kw = html.unescape(re.sub(r"<[^>]+>", "", km.group(1))).strip()
+        if kw and kw not in kws:
+            kws.append(kw)
+    keywords = ", ".join(kws)
+    pat = re.compile(
+        r'(<script[^>]*type=["\']application/ld\+json["\'][^>]*>)(.*?)(</script>)',
+        re.S | re.I,
+    )
+
+    def repl(m: re.Match) -> str:
+        try:
+            data = json.loads(m.group(2))
+        except Exception:
+            return m.group(0)
+        nodes = data if isinstance(data, list) else [data]
+        changed = False
+        for node in nodes:
+            if not isinstance(node, dict) or node.get("@type") != "ScholarlyArticle":
+                continue
+            if len(node) <= 2 and "@context" not in node:
+                continue
+            if not node.get("isAccessibleForFree"):
+                node["isAccessibleForFree"] = True
+                changed = True
+            if not node.get("dateModified") and node.get("datePublished"):
+                node["dateModified"] = node["datePublished"]
+                changed = True
+            if not node.get("abstract") and isinstance(node.get("description"), str) and node["description"].strip():
+                node["abstract"] = node["description"]
+                changed = True
+            if not node.get("description") and fallback_desc:
+                node["description"] = fallback_desc
+                changed = True
+            if not node.get("keywords") and keywords:
+                node["keywords"] = keywords
+                changed = True
+        if not changed:
+            return m.group(0)
+        out = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+        return m.group(1) + out + m.group(3)
+
+    new = pat.sub(repl, doc)
+    return new, (1 if new != doc else 0)
+
+
 def process_page(path: Path, stats: dict) -> None:
     file_url, split_local, url_exists = _load_rail_helpers()
     rel = "/".join(path.relative_to(SITE).parts)
@@ -533,6 +584,9 @@ def process_page(path: Path, stats: dict) -> None:
         if upgraded != doc:
             stats["main_upgraded"] = stats.get("main_upgraded", 0) + 1
             doc = upgraded
+        doc, schema_changed = enrich_scholarly_articles(doc)
+        if schema_changed:
+            stats["schema_pages"] = stats.get("schema_pages", 0) + 1
 
     title_m = re.search(r"<title>(.*?)</title>", doc, re.S | re.I)
     desc_m = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', doc, re.I)
@@ -579,7 +633,7 @@ def process_page(path: Path, stats: dict) -> None:
 def main() -> int:
     stats = {"pages": 0, "changed": 0, "hreflang_pages": 0,
              "title_changed": 0, "desc_changed": 0, "main_upgraded": 0,
-             "og_pages": 0, "search_action_pages": 0}
+             "og_pages": 0, "search_action_pages": 0, "schema_pages": 0}
     for path in sorted(SITE.rglob("*.html")):
         if "/assets/" in path.as_posix():
             continue
@@ -588,7 +642,8 @@ def main() -> int:
     print(f"· SEO/i18n 规范化：{stats['changed']}/{stats['pages']} 页更新"
           f"（hreflang {stats['hreflang_pages']}，OG {stats['og_pages']}，"
           f"SearchAction {stats['search_action_pages']}，标题 {stats['title_changed']}，"
-          f"描述 {stats['desc_changed']}，main 地标 {stats.get('main_upgraded', 0)}）")
+          f"描述 {stats['desc_changed']}，main 地标 {stats.get('main_upgraded', 0)}，"
+          f"结构化数据 {stats.get('schema_pages', 0)}）")
     return 0
 
 
