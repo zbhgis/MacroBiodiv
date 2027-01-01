@@ -1098,3 +1098,5 @@ html[lang="en"] .c-covbox::before,
 html[lang="en"] figure.shot::before,
 html[lang="en"] .sres-media::before,
 html[lang="en"] .wk-content .wk-img::before{content:"Loading"}
+/* tablet nav: collapse inline links earlier to avoid 641-1024px overflow */
+@media (max-width:1100px){.mnav-links{display:none}.mnav-m{display:block}}
