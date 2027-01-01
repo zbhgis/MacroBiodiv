@@ -21,7 +21,7 @@ DETAIL_SEG = "figure" if IS_GEO else "paper"
 
 LOCALES = ("zh", "en", "es", "fr")
 HREFLANG = {"zh": "zh-CN", "en": "en", "es": "es", "fr": "fr"}
-TITLE_MAX = 75
+TITLE_MAX = 65
 DESC_MAX = 160
 
 
@@ -325,7 +325,16 @@ GEO_OVERRIDES = {
 
 MACRO_OVERRIDES = {
     "fr/index.html": {
-        "title": "MacroBiodiv — Index de littérature en macroécologie",
+        "title": "MacroBiodiv — Index de littérature scientifique",
+    },
+    "es/index.html": {
+        "title": "MacroBiodiv — Índice de literatura científica",
+    },
+    "en/weekly/index.html": {
+        "title": "Weekly Digest — Biodiversity Research | MacroBiodiv",
+    },
+    "en/papers/index.html": {
+        "title": "Paper Library — Macroecology & Biodiversity | MacroBiodiv",
     },
     "es/about/index.html": {
         "title": "Acerca de MacroBiodiv — Índice de literatura científica",
@@ -340,7 +349,7 @@ MACRO_OVERRIDES = {
         "title": "À propos de MacroBiodiv — Index de littérature scientifique",
     },
     "fr/weekly/index.html": {
-        "title": "Recueil hebdomadaire — Macroécologie et biodiversité | MacroBiodiv",
+        "title": "Recueil hebdomadaire — Macroécologie | MacroBiodiv",
     },
     "fr/statistics/index.html": {
         "title": "Statistiques de la bibliothèque — MacroBiodiv",
@@ -352,7 +361,7 @@ MACRO_OVERRIDES = {
         "title": "Library Statistics — MacroBiodiv",
     },
     "en/index.html": {
-        "desc": ("MacroBiodiv is a weekly-curated literature index for macroecology and "
+        "desc": ("MacroBiodiv is a weekly literature index for macroecology and "
                  "biodiversity: 421 papers from 20 journals with Crossref/OpenAlex metadata, "
                  "abstracts and DOIs."),
     },
