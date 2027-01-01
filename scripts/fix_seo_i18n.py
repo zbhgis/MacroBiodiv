@@ -24,6 +24,80 @@ HREFLANG = {"zh": "zh-CN", "en": "en", "es": "es", "fr": "fr"}
 TITLE_MAX = 65
 DESC_MAX = 160
 
+# GSC Image Metadata 告警修复（2027-01）：Organization.logo 的 ImageObject 补齐
+# 创作者 / 版权 / 许可 / 授权页（自有品牌图，指向主站 About 的版权与许可说明）。
+MAIN_LICENSE = {
+    "zh": "https://www.zbhgis.com/about#licensing",
+    "en": "https://www.zbhgis.com/en/about#licensing",
+    "es": "https://www.zbhgis.com/es/acerca#licensing",
+    "fr": "https://www.zbhgis.com/fr/a-propos#licensing",
+}
+OWN_CREATOR = {
+    "@type": "Person",
+    "@id": "https://www.zbhgis.com/about#person",
+    "name": "ZBHGIS",
+    "alternateName": "浩瀚地学",
+    "url": "https://www.zbhgis.com/en/about",
+}
+
+
+def enrich_logo_images(doc: str, loc: str = "zh") -> tuple[str, int]:
+    """Fill Image Metadata fields on the site logo ImageObject in every JSON-LD block."""
+    lic = MAIN_LICENSE.get(loc, MAIN_LICENSE["zh"])
+    notice = {
+        "zh": "© 2027 MacroBiodiv / ZBHGIS。保留所有权利。",
+        "en": "© 2027 MacroBiodiv / ZBHGIS. All rights reserved.",
+        "es": "© 2027 MacroBiodiv / ZBHGIS. Todos los derechos reservados.",
+        "fr": "© 2027 MacroBiodiv / ZBHGIS. Tous droits réservés.",
+    }.get(loc, "© 2027 MacroBiodiv / ZBHGIS. All rights reserved.")
+    pat = re.compile(
+        r'(<script[^>]*type=["\']application/ld\+json["\'][^>]*>)(.*?)(</script>)',
+        re.S | re.I,
+    )
+
+    def fill(node: dict) -> bool:
+        changed = False
+        fields = {
+            "creator": dict(OWN_CREATOR),
+            "creditText": "MacroBiodiv / ZBHGIS",
+            "copyrightNotice": notice,
+            "license": lic,
+            "acquireLicensePage": lic,
+        }
+        for k, v in fields.items():
+            if not node.get(k):
+                node[k] = v
+                changed = True
+        if node.get("copyrightNotice") != notice:
+            node["copyrightNotice"] = notice
+            changed = True
+        return changed
+
+    def walk(obj) -> bool:
+        changed = False
+        if isinstance(obj, dict):
+            if obj.get("@type") == "ImageObject" and str(obj.get("url") or "").endswith("/assets/logo.png"):
+                changed = fill(obj) or changed
+            for v in obj.values():
+                changed = walk(v) or changed
+        elif isinstance(obj, list):
+            for v in obj:
+                changed = walk(v) or changed
+        return changed
+
+    def repl(m: re.Match) -> str:
+        try:
+            data = json.loads(m.group(2))
+        except Exception:
+            return m.group(0)
+        if not walk(data):
+            return m.group(0)
+        out = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+        return m.group(1) + out + m.group(3)
+
+    new = pat.sub(repl, doc)
+    return new, (1 if new != doc else 0)
+
 
 # --------------------------------------------------------------------------
 # path / language helpers (keep in sync with inject_rail_lang.py)
@@ -586,6 +660,9 @@ def process_page(path: Path, stats: dict) -> None:
             doc = upgraded
         doc, schema_changed = enrich_scholarly_articles(doc)
         if schema_changed:
+            stats["schema_pages"] = stats.get("schema_pages", 0) + 1
+        doc, logo_changed = enrich_logo_images(doc, loc or "zh")
+        if logo_changed:
             stats["schema_pages"] = stats.get("schema_pages", 0) + 1
 
     title_m = re.search(r"<title>(.*?)</title>", doc, re.S | re.I)
