@@ -231,6 +231,15 @@ def inject_911_abstracts(changed: list[str]) -> None:
         )
         if n != 1:
             print(f"[WARN] 911cdf10df {loc}: en-abstract paragraph not found")
+        meta_summary = html.escape(" ".join(summary.split()), quote=True)
+        doc, nmeta = re.subn(
+            r'(<meta name="citation_abstract" content=")[^"]*(">)',
+            lambda m: m.group(1) + meta_summary + m.group(2),
+            doc,
+            count=1,
+        )
+        if nmeta != 1:
+            print(f"[WARN] 911cdf10df {loc}: citation_abstract meta not found")
         if doc != orig:
             page.write_text(doc, encoding="utf-8")
             sync_gz(page)

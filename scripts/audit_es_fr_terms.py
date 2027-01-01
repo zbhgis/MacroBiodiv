@@ -82,7 +82,8 @@ def main():
             if "911cdf10df" in str(rel).replace("\\", "/"):
                 for marker in ('class="en-abstract">INTRODUCTION Anthropogenic',
                                '"abstract": "INTRODUCTION Anthropogenic',
-                               '"description": "INTRODUCTION Anthropogenic'):
+                               '"description": "INTRODUCTION Anthropogenic',
+                               'name="citation_abstract" content="INTRODUCTION Anthropogenic'):
                     if marker in s:
                         print(f"[EN-ABSTRACT] {rel}: {marker!r}"); errors += 1
             if f.suffix == ".html":
