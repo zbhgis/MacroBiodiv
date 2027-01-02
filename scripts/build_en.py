@@ -19,6 +19,7 @@ from urllib.parse import quote
 ROOT = __import__("pathlib").Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 I18N_EN = ROOT / "i18n" / "en.json"
+from img_dims import cover_size  # noqa: E402
 CFG_PATH = ROOT / "site.config.json"
 _BUILD_VER = str(int(time.time()))
 _VERS: dict[str, str] = {}
@@ -126,6 +127,11 @@ def _cover_src(p: dict) -> str:
     if c.startswith(("http://", "https://")):
         return c
     return f"/assets/{c}?v={asset_ver(c)}"
+
+
+def _local_cover_dims(p: dict) -> tuple[int, int]:
+    cov = (p.get("cover") or "").strip()
+    return cover_size(cov, ROOT) or (0, 0)
 
 
 def _icon(name: str) -> str:
@@ -370,8 +376,10 @@ def build_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None) ->
             cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(ctb)}" data-full="{esc(cov)}"{dims} '
                         f'alt="{esc(title)} — cover" loading="lazy"></span>')
         elif cov:
-            cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(cov)}" '
-                        f'alt="{esc(title)} — cover" loading="lazy"></span>')
+            lw, lh = _local_cover_dims(p)
+            cdims = f' width="{lw}" height="{lh}"' if lw and lh else ""
+            cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(cov)}"{cdims} '
+                f'alt="{esc(title)} — cover" loading="lazy" decoding="async"></span>')
         else:
             cov_html = f'<span class="c-ph">{esc(badge)}</span>'
         authors = _authors_preview(p.get("authors") or [])
@@ -690,8 +698,10 @@ def _library_card(p: dict) -> str:
         cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(ctb)}" data-full="{esc(cov)}"{dims} '
                     f'alt="{esc(title)} — cover" loading="lazy"></span>')
     elif cov:
-        cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(cov)}" '
-                    f'alt="{esc(title)} — cover" loading="lazy"></span>')
+        lw, lh = _local_cover_dims(p)
+        cdims = f' width="{lw}" height="{lh}"' if lw and lh else ""
+        cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(cov)}"{cdims} '
+                    f'alt="{esc(title)} — cover" loading="lazy" decoding="async"></span>')
     else:
         cov_html = f'<span class="c-ph">{esc(badge)}</span>'
     authors = _authors_preview(p.get("authors") or [])
@@ -857,7 +867,21 @@ def build_paper_detail(cfg: dict, p: dict) -> str:
     row(paper["doi"], f'<a href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener">{esc(doi)} ↗</a>' if doi else "", raw=True)
 
     kw_html = "".join(f'<span class="en-kw">{esc(k)}</span>' for k in keywords)
-    cover_html = (f'<figure class="en-record-cover"><img src="{esc(cov)}" alt="{esc(title)} — cover or graphical abstract" loading="eager">'
+    cov_disp = (p.get("cover_disp") or "").strip()
+    cdw, cdh = int(p.get("cover_disp_w") or 0), int(p.get("cover_disp_h") or 0)
+    if cov_disp and cdw and cdh:
+        cover_img = (f'<img src="{esc(cov_disp)}" width="{cdw}" height="{cdh}" '
+                     f'data-lightbox-src="{esc(cov)}" alt="{esc(title)} — cover or graphical abstract" '
+                     f'loading="eager" decoding="async">')
+    else:
+        lw, lh = _local_cover_dims(p)
+        if not (lw and lh):
+            lw = int(p.get("cover_thumb_w") or 0)
+            lh = int(p.get("cover_thumb_h") or 0)
+        cdims = f' width="{lw}" height="{lh}"' if lw and lh else ""
+        cover_img = (f'<img src="{esc(cov)}"{cdims} '
+                     f'alt="{esc(title)} — cover or graphical abstract" loading="eager" decoding="async">')
+    cover_html = (f'<figure class="en-record-cover">{cover_img}'
                   f'<figcaption>{esc(badge)} · {esc(journal)}</figcaption></figure>') if cov else ""
     actions = []
     if doi:
@@ -913,12 +937,19 @@ def build_paper_detail(cfg: dict, p: dict) -> str:
     }
     title_tag = f"{title} — {journal} ({year}) | MacroBiodiv" if journal and year else f"{title} | MacroBiodiv"
     paper_url = f"{base}/en/paper/{pid}/"
+    lb_scripts = (
+        f'<script src="/assets/image-lightbox.js?v={asset_ver("image-lightbox.js")}"></script>\n'
+        '<script>document.addEventListener("DOMContentLoaded",function(){'
+        'try{if(window.ImageLightbox)window.ImageLightbox.attachImageLightbox('
+        'document.body,{exclude:".mnav-brand img"})}catch(e){}});</script>'
+    )
     return _en_shell(cfg, en, title=title_tag, desc=_paper_desc(p),
                      path=f"/en/paper/{pid}/", body=body, active="paper",
                      zh_path=f"/{pid}/",
                      og_type="article",
                      og_image=cover_abs,
                      og_image_alt=f"{title} — cover or graphical abstract" if cover_abs else "",
+                     scripts=lb_scripts,
                      head_extra=_json_ld(ld_article) + _json_ld(ld_bc)
                      + "\n" + _paper_citation_html(p, paper_url, "en"))
 
@@ -940,10 +971,18 @@ def build_weekly_en(cfg: dict, en: dict) -> list[str]:
     if not src.is_dir():
         return []
     base = _base(cfg)
+    wk_dims = {}
+    wk_dims_path = ROOT / "meta" / "wk-img-dims.json"
+    if wk_dims_path.exists():
+        try:
+            raw = json.loads(wk_dims_path.read_text(encoding="utf-8"))
+            wk_dims = {k: v for k, v in raw.items() if v and v[0] and v[1]}
+        except Exception:
+            wk_dims = {}
     posts: list[dict] = []
     for md in sorted(src.glob("*.md")):
         text = md.read_text(encoding="utf-8")
-        meta, doc, toc, plain = parse_md(text, alt_ctx=str(md.stem))
+        meta, doc, toc, plain = parse_md(text, alt_ctx=str(md.stem), dims=wk_dims)
         doc = doc.replace(" · 图 ", " · Figure ")
         h1 = next((txt for lv, hid, txt in toc if hid == "doc-1"), "")
         title = str(meta.get("title") or "").strip() or h1 or md.stem
@@ -986,7 +1025,10 @@ def build_weekly_en(cfg: dict, en: dict) -> list[str]:
 
     scripts = (
         f'<script defer src="/assets/image-lightbox.js?v={asset_ver("image-lightbox.js")}"></script>\n'
-        f'<script defer src="/assets/article-toc.js?v={asset_ver("article-toc.js")}"></script>'
+        f'<script defer src="/assets/article-toc.js?v={asset_ver("article-toc.js")}"></script>\n'
+        '<script>document.addEventListener("DOMContentLoaded",function(){'
+        'try{if(window.ImageLightbox)window.ImageLightbox.attachImageLightbox('
+        'document.body,{exclude:".mnav-brand img"})}catch(e){}});</script>'
     )
     detail_root = SITE / "en" / "weekly"
     shutil.rmtree(detail_root, ignore_errors=True)

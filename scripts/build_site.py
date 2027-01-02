@@ -53,6 +53,7 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fetch_doi import to_bibtex  # noqa: E402
+from img_dims import cover_size  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG_PATH = ROOT / "site.config.json"
@@ -577,8 +578,10 @@ def card_html(p: dict) -> str:
         cov_html = (f'\n  <span class="c-covbox"><img class="c-cov" src="{esc(ctb)}"'
                     f' data-full="{esc(cover_src(cov))}"{dims} alt="《{alt_cov}》封面图" loading="lazy"></span>')
     elif cov:
-        cov_html = (f'\n  <span class="c-covbox"><img class="c-cov" src="{esc(cover_src(cov))}"'
-                    f' alt="《{alt_cov}》封面图" loading="lazy"></span>')
+        lw, lh = cover_size(cov, ROOT) or (0, 0)
+        cdims = f' width="{lw}" height="{lh}"' if lw and lh else ""
+        cov_html = (f'\n  <span class="c-covbox"><img class="c-cov" src="{esc(cover_src(cov))}"{cdims}'
+                    f' alt="《{alt_cov}》封面图" loading="lazy" decoding="async"></span>')
     else:
         cov_html = f'\n  <span class="c-ph">{esc(jb)}</span>'
     return f"""<a class="card" href="{esc(p['id'])}/" title="{tip}">{cov_html}
@@ -903,7 +906,13 @@ def build_detail(cfg: dict, items: list, idx: int) -> str:
     # 13.6MB → ~200KB）；灯箱 data-lightbox-src 仍走原图。width/height 预留位
     # 让图片区加载完成前就占住高度，不把下方引用条推来推去（CLS）
     fig_src = disp or cover_src(cov, "../")
-    fig_dims = f' width="{dw}" height="{dh}"' if (disp and dw and dh) else ""
+    if disp and dw and dh:
+        fig_dims = f' width="{dw}" height="{dh}"'
+    else:
+        lw, lh = cover_size(cov, ROOT) or (0, 0)
+        if not (lw and lh):
+            lw, lh = p.get("cover_thumb_w") or 0, p.get("cover_thumb_h") or 0
+        fig_dims = f' width="{lw}" height="{lh}"' if lw and lh else ""
     fig_lb = f' data-lightbox-src="{esc(cover_src(cov))}"' if disp else ""
     fig_sec = (f'<section class="sec">{sech("图表")}'
                f'<figure class="p-cover"><img src="{esc(fig_src)}"{fig_lb}{fig_dims} '
@@ -1919,14 +1928,18 @@ def minify_asset(src: Path, dst: Path) -> None:
 
 
 def precompress(site: Path) -> None:
-    """为文本产物预生成同名 .gz（nginx gzip_static 直出，低带宽云盘省 CPU）。
-    只处理 assets/ 与根目录数据/入口文件，不碰 HTML（HTML 走 no-cache + 304，
-    全量传输只在发布后第一次发生）。mtime=0 保证同样内容产出字节级相同的
-    .gz，未变化文件 rsync/对比上传可跳过。"""
-    targets = [p for p in (site / "assets").glob("*")
-               if p.is_file() and p.suffix in {".js", ".css", ".json"}]
-    targets += [p for p in site.glob("*")
-                if p.is_file() and p.suffix in {".txt", ".xml", ".json"}]
+    """为全部文本产物（含 HTML）预生成同名 .gz，nginx gzip_static 直出。
+    覆盖 HTML / CSS / JS / JSON / XML / TXT / SVG；HTML 仍保持 no-cache + 304，
+    但发布后首次抓取和每次未命中缓存时无需 Nginx 现场压缩，降低 CPU 与 TTFB。
+    mtime=0 保证同样内容产出字节级相同的 .gz，rsync/未变化文件可跳过上传。"""
+    text_suffixes = {".html", ".css", ".js", ".json", ".xml", ".txt", ".svg", ".webmanifest"}
+    for gz in site.rglob("*.gz"):
+        if gz.is_file() and not gz.with_name(gz.name[:-3]).is_file():
+            gz.unlink()
+    targets = sorted(
+        p for p in site.rglob("*")
+        if p.is_file() and p.suffix.lower() in text_suffixes
+    )
     n = 0
     for p in targets:
         raw = p.read_bytes()
@@ -1935,7 +1948,7 @@ def precompress(site: Path) -> None:
             with gzip.GzipFile(fileobj=fh, mode="wb", compresslevel=6, mtime=0) as gz:
                 gz.write(raw)
         n += 1
-    print(f"· 预压缩 {n} 个文本文件 → 同名 .gz（nginx gzip_static 直出）")
+    print(f"· 预压缩 {n} 个文本文件（含 HTML）→ 同名 .gz（nginx gzip_static 直出）")
 
 
 def main() -> int:
@@ -2102,7 +2115,9 @@ def main() -> int:
             + ["# 社交预览抓取"]
             + [f"User-agent: {ua}\nAllow: /\nDisallow: /api/" for ua in social_crawlers]
             + ["", "Sitemap: " + base + "/sitemap.xml",
-               "Sitemap: " + base + "/sitemap-en.xml", ""]
+               "Sitemap: " + base + "/sitemap-en.xml",
+               "Sitemap: " + base + "/sitemap-es.xml",
+               "Sitemap: " + base + "/sitemap-fr.xml", ""]
         )
         (SITE / "robots.txt").write_text("\n".join(robots_lines) + "\n", encoding="utf-8")
         today = time.strftime("%Y-%m-%d")
@@ -2595,6 +2610,11 @@ def main() -> int:
     from inject_rail_lang import inject_rail_lang
     rail_stats = inject_rail_lang()
     print(f"· 语言切换按钮 {rail_stats['injected']} 页（同步 .gz {rail_stats['gz']}）")
+
+    # ES/FR 静态页图片响应式补丁：宽高预留位 / 详情页 WebP 展示档 / 灯箱原图
+    from patch_esfr_images import patch_esfr_images
+    img_stats = patch_esfr_images()
+    print(f"· ES/FR 图片响应式补丁：宽高 {img_stats['dims']} 张，WebP 展示档 {img_stats['disp']} 页，灯箱 {img_stats['lb']} 页")
 
     precompress(SITE)
 
