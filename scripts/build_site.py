@@ -1079,14 +1079,14 @@ def build_search_page(cfg: dict, items: list) -> str:
 <input id="spage-q" class="spage-q" type="search" placeholder="输入关键词搜索全站内容…" autocomplete="off" autofocus>
 {STATE_PRESTATE}
 <div class="spage-count" id="spage-count"></div>
-<!-- data-wk：周报全文数据的懒加载地址（papers.js 首次聚焦/输入时才注入），
-     不再随页面同步下载 488KB；URL 带内容 hash 保证周报更新后缓存不陈旧 -->
-<div class="spage-list" id="spage-list" data-up="../" data-wk="../assets/weekly-data.js?v={asset_ver('weekly-data.js')}"></div>"""
+<!-- data-wk / data-se：周报全文与文献检索索引的懒加载地址（papers.js 首次聚焦/输入时才注入），
+     不再随页面同步下载（合计约 1.0MB gzip）；URL 带内容 hash 保证数据更新后缓存不陈旧 -->
+<div class="spage-list" id="spage-list" data-up="../" data-wk="../assets/weekly-data.js?v={asset_ver('weekly-data.js')}" data-se="../assets/search-data.js?v={asset_ver('search-data.js')}"></div>"""
     # 搜索页是薄内容且查询参数无限，不让搜索引擎收录（与主站 /search 策略一致）
     return page_shell(cfg, f"全站搜索 · {cfg['title']}", body, depth=1, path="/search/",
                       description=(f"搜索全部 {len(items)} 篇宏观生态与生物多样性文献："
                                    "标题、作者、DOI、期刊、关键词、摘要与每周速递正文。"),
-                      extra_assets=["papers-data.js", "search-data.js"], noindex=True)
+                      extra_assets=["papers-data.js"], noindex=True)
 
 
 def build_stats_data(items: list) -> None:
@@ -2066,8 +2066,9 @@ def main() -> int:
         "cth": p.get("cover_thumb_h") or 0,
     } for p in items]
     # se = 检索 haystack（标题/作者/DOI/摘要全文拼接）占这份数据的 ~70%（1MB 级），
-    # 但只有全站搜索页消费——拆到 search-data.js（id → se 映射，仅 /search/ 注入），
-    # 首页网格只带展示字段，首访负载直降 ~1MB（压缩后 ~250KB）
+    # 只有全站搜索页输入关键词后才消费——拆到 search-data.js（id → se 映射），
+    # 搜索页也不再同步注入，而是由 papers.js 在首次聚焦/输入时按 data-se 懒加载；
+    # 首页网格只带展示字段，首访负载直降 ~1MB（压缩后 ~485KB）
     se_map = {p["id"]: haystack(p) for p in items}
     (SITE / "assets" / "papers-data.js").write_text(
         # < 转义成 \u003c：与 stats-data.js / weekly-data.js 同一口径——数据若改为

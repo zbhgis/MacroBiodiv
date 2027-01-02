@@ -151,9 +151,28 @@
     var sList = document.getElementById("spage-list");
     var sCount = document.getElementById("spage-count");
     var sUp = sList ? (sList.getAttribute("data-up") || "") : "";
-    /* 检索 haystack 独立成 search-data.js（id → se，仅本页注入）：papers-data.js
-     只带展示字段（首页也用它），全文索引不再随首页下发 */
-    var SE = window.MBD_SE || {};
+    /* 检索 haystack 独立成 search-data.js（id → se，约 1.2MB），仅本页在用户
+       首次聚焦/输入时按 data-se 懒加载：无查询词着陆的访客无需为全文索引付费。
+       papers-data.js 仍同步加载（展示字段，首页也用它） */
+    var SE = window.MBD_SE || null;
+    var sePending = null;
+    var seLoading = false;
+    function finishSE() {
+      seLoading = false;
+      SE = window.MBD_SE || {};
+      if (sePending !== null) { var q = sePending; sePending = null; renderSearch(q); }
+    }
+    function loadSE() {
+      if (SE || seLoading) return;
+      var url = sList ? (sList.getAttribute("data-se") || "") : "";
+      if (!url) { finishSE(); return; }   // 兜底：老页面无 data-se 时降级为空索引
+      seLoading = true;
+      var s = document.createElement("script");
+      s.src = url;
+      s.onload = finishSE;
+      s.onerror = finishSE;
+      document.head.appendChild(s);
+    }
     /* 周报数据（u 路径 / t 标题 / d 日期 / s 摘要行 / w 字数 / x 正文全文，
        构建期已截 30000 字符）：488KB 不再随页面同步下载 —— 未输入任何词的
        访客不该白付这份成本。首次聚焦 / 输入时按 data-wk（内容 hash URL）动态
@@ -259,6 +278,15 @@
         sList.innerHTML = '<p class="spage-hint">输入 标题 / 作者 / DOI / 期刊 / 关键词 / 摘要 / 周报内容 开始检索；多个词用空格分隔（需同时命中）</p>';
         return;
       }
+      if (WK === null) { wkPending = raw; loadWeekly(); }
+      if (SE === null) {
+        sePending = raw;
+        loadSE();
+        if (SE !== null) return;   // 无 data-se 时 finishSE 已同步重渲，避免外层覆盖结果
+        sCount.textContent = "正在加载文献检索索引…";
+        sList.innerHTML = '<p class="spage-hint">正在加载文献检索索引，完成后将自动显示检索结果…</p>';
+        return;
+      }
       var hits = ITEMS.filter(function (it) {
         var hay = (SE[it.id] || "").toLowerCase();
         return tokens.every(function (t) { return hay.indexOf(t) > -1; });
@@ -293,7 +321,9 @@
     // 低端机会掉帧；URL 同步一并放进防抖窗口
     var debT = null;
     spageQ.addEventListener("focus", loadWeekly);
+    spageQ.addEventListener("focus", loadSE);
     spageQ.addEventListener("input", function () {
+      loadSE();
       if (debT) clearTimeout(debT);
       debT = setTimeout(function () {
         debT = null;
