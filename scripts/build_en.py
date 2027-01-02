@@ -348,6 +348,149 @@ def _fx_ticker(pairs: list[tuple[str, int]], head: str = "INDEX / TOP JOURNALS")
             f'<div class="fx-ticker-view"><div class="fx-ticker-track">{group}{group}</div></div></div>\n')
 
 
+def _full_gallery_card(p: dict) -> str:
+    title = (p.get("title") or "").strip() or str(p.get("id") or "")
+    journal = (p.get("journal") or "").strip()
+    badge = _journal_badge(p)
+    ty = _display_type(p)
+    ty_html = f'<span class="c-ty" title="{esc(ty)}">{esc(ty)}</span>' if ty else ""
+    ctb = (p.get("cover_thumb") or "").strip()
+    cov = _cover_src(p)
+    ctw, cth = int(p.get("cover_thumb_w") or 0), int(p.get("cover_thumb_h") or 0)
+    if ctb:
+        dims = f' width="{ctw}" height="{cth}"' if ctw and cth else ""
+        cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(ctb)}" data-full="{esc(cov)}"{dims} '
+                    f'alt="{esc(title)} — cover" loading="lazy"></span>')
+    elif cov:
+        lw, lh = _local_cover_dims(p)
+        cdims = f' width="{lw}" height="{lh}"' if lw and lh else ""
+        cov_html = (f'<span class="c-covbox"><img class="c-cov" src="{esc(cov)}"{cdims} '
+                    f'alt="{esc(title)} — cover" loading="lazy" decoding="async"></span>')
+    else:
+        cov_html = f'<span class="c-ph">{esc(badge or "—")}</span>'
+    return (f'<a class="card" href="/en/paper/{esc(p["id"])}/" title="{esc(title)}">{cov_html}\n'
+            f'  <span class="c-cap"><span class="c-meta">{ty_html}'
+            f'<span class="c-j" title="{esc(journal)}">{esc(badge)}</span></span>\n'
+            f'  <span class="c-t">{esc(title)}</span></span>\n</a>')
+
+
+def _full_gallery_chips(values: Counter, key: str) -> str:
+    items = []
+    for name, n in sorted(values.items(), key=lambda kv: (-kv[1], str(kv[0]))):
+        items.append(f'<button type="button" class="chip" data-v="{esc(name)}" aria-pressed="false">'
+                     f'{esc(str(name))}<i class="n">{n}</i></button>')
+    return (f'<div class="chips" data-key="{key}">\n'
+            f'  <div class="chips-row">\n    ' + "\n    ".join(items) + '\n  </div>\n'
+            f'  <div class="chips-row chips-act-row">\n'
+            f'    <button type="button" class="chip chip-act" data-act="all">All</button>\n'
+            f'    <button type="button" class="chip chip-act" data-act="invert">Invert</button>\n'
+            f'  </div>\n'
+            f'</div>')
+
+
+def build_full_gallery_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None = None) -> str:
+    """English homepage with the same interactive gallery as the Chinese root."""
+    en = load_en()
+    site = en["site"]
+    base = _base(cfg)
+    ordered = sorted(items, key=lambda p: (str(p.get("published") or p.get("year") or ""),
+                                           str(p.get("id") or "")), reverse=True)
+    journal_counter: Counter = Counter()
+    type_counter: Counter = Counter()
+    tag_counter: Counter = Counter()
+    for p in ordered:
+        j = p.get("journal") or ""
+        if j:
+            journal_counter[j] += 1
+        ty = _display_type(p)
+        if ty:
+            type_counter[ty] += 1
+        for t in p.get("tags") or []:
+            tag_counter[str(t)] += 1
+    first_page = ordered[:30]
+    cards = "\n".join(_full_gallery_card(p) for p in first_page)
+    pg_ico_l = ('<svg class="ico ico-l" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+                'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                '<path d="M10 3 5 8l5 5"/></svg>')
+    pg_ico_r = ('<svg class="ico ico-r" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+                'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                '<path d="M6 3l5 5-5 5"/></svg>')
+    ghsvg = ('<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">'
+             '<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>')
+    tag_row = (f'<div class="fgroup"><span class="flabel">Tags</span>{_full_gallery_chips(tag_counter, "tag")}</div>\n'
+               if tag_counter else '')
+    ticker = _fx_ticker(journal_counter.most_common(8), "INDEX / JOURNAL INDEX")
+    body = f"""<header class="site">
+  <p class="kicker">TOOLS · MACROBIODIV</p>
+  <h1 class="home-title"><img class="logo" src="/assets/logo-sm.png?v={asset_ver('logo-sm.png')}" alt="MacroBiodiv logo">{esc(site["title"])}</h1>
+  <a class="gh-note" href="https://github.com/{esc(cfg.get('owner') or 'zbhgis')}/{esc(cfg['repo'])}" rel="noopener" target="_blank" title="View data and index on GitHub">{ghsvg}<span>Literature data is stored on <b>GitHub</b>; <b>GitHub</b> access is required to view it (open the repository).</span></a>
+  <p class="lede">{esc(site["meta_description"])}</p>
+</header>
+
+{ticker}
+<div class="toolbar">
+  <span class="searchbox"><svg class="sic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg><input id="q" class="search" type="search" placeholder="Search title / author / DOI / journal / keyword…" autocomplete="off"><button id="qBtn" type="button" title="Search" aria-label="Search">Search</button></span>
+  <select id="perpage" aria-label="Items per page">
+    <option value="20">20 per page</option>
+    <option value="30" selected>30 per page</option>
+    <option value="50">50 per page</option>
+  </select>
+  <button id="filterBtn" class="reset" aria-expanded="true" aria-controls="filters">Filters ▴</button>
+  <button id="reset" class="reset">Reset filters</button>
+</div>
+
+<div id="filters">
+{tag_row}<div class="fgroup"><span class="flabel">Journal</span>{_full_gallery_chips(journal_counter, "journal")}</div>
+<div class="fgroup"><span class="flabel">Type</span>{_full_gallery_chips(type_counter, "type")}</div>
+<div class="fgroup"><span class="flabel">Date</span><input type="date" id="f-from" class="dateinp" title="Filter by online publication date">
+ <span class="flabel" style="min-width:auto">to</span>
+<input type="date" id="f-to" class="dateinp" title="Filter by online publication date">
+ <span class="flabel" style="min-width:auto;margin-left:18px">Sort</span>
+ <span class="sorter" id="sortseg" role="group" aria-label="Sort" style="vertical-align:middle"><button type="button" data-sort="pub" aria-pressed="true" title="Publication date new → old"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.8 7.3 8 10.5l3.2-3.2M3 13.5h10"/></svg><span>Newest</span></button><button type="button" data-sort="pub_asc" aria-pressed="false" title="Publication date old → new"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13.5v-8M4.8 8.7 8 5.5l3.2 3.2M3 2.5h10"/></svg><span>Oldest</span></button><button type="button" data-sort="rand" aria-pressed="false" title="Random order (reshuffled on each click)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h2.4l6.2 7h2.4M2.5 11.5h2.4l2-2.3M9.6 6.8l1.5-2.3h2.4M12.3 2.9l2.2 1.6-2.2 1.6M12.3 9.9l2.2 1.6-2.2 1.6"/></svg><span>Random</span></button></span></div>
+</div>
+
+<main class="grid" id="grid">
+{cards}
+</main>
+<p class="empty" id="empty"{' style="display:block"' if not items else ''}>{'The library has no papers yet' if not items else 'No papers match the current filters'}</p>
+
+<div class="pgbar">
+  <button id="prev" type="button" title="Previous page">{pg_ico_l}Previous</button>
+  <span id="pgnums"></span>
+  <button id="next" type="button" title="Next page">Next{pg_ico_r}</button>
+  <span class="info" id="pageinfo">{max(1, -(-len(ordered) // 30))} pages</span>
+</div>
+
+<script>window.MBD_PAGE = 30;</script>"""
+    ld_site = {
+        "@context": "https://schema.org", "@type": "WebSite",
+        "@id": base + "/#website", "name": site["title"], "alternateName": "Macroecology & Biodiversity Literature",
+        "url": base + "/en/", "description": site["home_description"], "inLanguage": "en",
+        "isPartOf": {"@type": "WebSite", "@id": "https://www.zbhgis.com/#website",
+                     "name": "zbhgis", "url": "https://www.zbhgis.com/en"},
+    }
+    ld_col = {
+        "@context": "https://schema.org", "@type": "CollectionPage",
+        "@id": base + "/en/#page", "name": "All papers in MacroBiodiv",
+        "description": site["home_description"], "url": base + "/en/", "inLanguage": "en",
+        "isPartOf": {"@type": "WebSite", "@id": base + "/#website", "name": "MacroBiodiv", "url": base + "/"},
+        "hasPart": {"@type": "ItemList", "name": "All papers in MacroBiodiv",
+                    "numberOfItems": len(ordered),
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": i + 1,
+                         "name": (p.get("title") or "").strip() or p.get("id"),
+                         "url": f"{base}/en/paper/{p['id']}/"}
+                        for i, p in enumerate(ordered)]},
+    }
+    scripts = (
+        f'<script src="/assets/papers-data.js?v={asset_ver("papers-data.js")}"></script>\n'
+        f'<script defer src="/assets/papers.en.js?v={asset_ver("papers.en.js")}"></script>'
+    )
+    return _en_shell(cfg, en, title=site["title_tag"], desc=site["meta_description"],
+                     path="/en/", body=body, active="home", body_class="",
+                     head_extra=_json_ld(ld_site) + _json_ld(ld_col), scripts=scripts)
+
+
 def build_home(cfg: dict, items: list[dict], weekly_index: list[dict] | None) -> str:
     en = load_en()
     site = en["site"]
@@ -1174,7 +1317,7 @@ def build_en_pages(cfg: dict, items: list[dict], weekly_index: list[dict] | None
     papers_dir = en_dir / "papers"
     about_dir.mkdir(parents=True, exist_ok=True)
     papers_dir.mkdir(parents=True, exist_ok=True)
-    (en_dir / "index.html").write_text(build_home(cfg, items, weekly_index), encoding="utf-8")
+    (en_dir / "index.html").write_text(build_full_gallery_home(cfg, items, weekly_index), encoding="utf-8")
     (about_dir / "index.html").write_text(build_about(cfg), encoding="utf-8")
     (papers_dir / "index.html").write_text(build_library(cfg, items), encoding="utf-8")
     weekly_urls = build_weekly_en(cfg, load_en())

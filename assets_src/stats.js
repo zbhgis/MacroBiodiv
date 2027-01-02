@@ -12,6 +12,12 @@
   if (!grid) return;
 
   const el = (id) => document.getElementById(id);
+  /* 多语言：默认中文兜底；本地化页面在 stats.js 前注入 window.STATS_L10N */
+  const L = window.STATS_L10N || {};
+  const t = (k, d) => (Object.prototype.hasOwnProperty.call(L, k) ? L[k] : d);
+  const tf = (k, d, vars) => String(t(k, d)).replace(/\{(\w+)\}/g,
+    (_, name) => (vars[name] !== undefined ? vars[name] : "{" + name + "}"));
+  const FIG_BASE = window.STATS_BASE || "../";
   /* HTML 转义：期刊名带 &（Nature Ecology & Evolution）、体裁/关键词为可编辑文本，
      进 innerHTML 前必须转义文本与属性两处 */
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -59,8 +65,8 @@
     sel.innerHTML = `<option value="*">${esc(label)}</option>` +
       values.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
   }
-  fillSelect(el("st-journal"), [...new Set(DATA.map((d) => d.j).filter(Boolean))].sort(), "全部");
-  fillSelect(el("st-type"), [...new Set(DATA.map((d) => d.at).filter(Boolean))].sort(), "全部");
+  fillSelect(el("st-journal"), [...new Set(DATA.map((d) => d.j).filter(Boolean))].sort(), t("all", "全部"));
+  fillSelect(el("st-type"), [...new Set(DATA.map((d) => d.at).filter(Boolean))].sort(), t("all", "全部"));
 
   function filtered() {
     /* 时间筛选按 online 发表日期（po）做年月日比较。po 有月精度的（YYYY-MM，
@@ -111,7 +117,7 @@
   /* ── 条形图：细轨 + 进场生长动画（innerHTML 重建即触发）── */
   function renderBars(box, rows) {
     box.innerHTML = "";
-    if (!rows.length) { box.innerHTML = '<p class="st-none">无数据</p>'; return; }
+    if (!rows.length) { box.innerHTML = `<p class="st-none">${esc(t("nodata", "无数据"))}</p>`; return; }
     const max = Math.max(...rows.map((r) => r.n));
     box.innerHTML = rows.map((r) => {
       const w = Math.max(2, Math.round((r.n / max) * 100));
@@ -126,7 +132,7 @@
      rows.length 会少计，中心「N 类」标注用真实类目数） ── */
   function renderDonut(box, rows, nTypes) {
     box.innerHTML = "";
-    if (!rows.length) { box.innerHTML = '<p class="st-none">无数据</p>'; return; }
+    if (!rows.length) { box.innerHTML = `<p class="st-none">${esc(t("nodata", "无数据"))}</p>`; return; }
     const total = rows.reduce((s, r) => s + r.n, 0);
     let acc = 0;
     const segs = rows.map((r, i) => {
@@ -135,7 +141,7 @@
       acc += pct;
       return `<circle class="seg" data-i="${i}" cx="18" cy="18" r="15.9155"`
         + ` style="stroke:${col(i)};stroke-dasharray:${pct} ${100 - pct};stroke-dashoffset:${off}"`
-        + `><title>${esc(r.k)} · ${r.n} 篇（${Math.round(pct)}%）</title></circle>`;
+        + `><title>${esc(tf("donutTitle", "{label} · {n} 篇（{pct}%）", { label: r.k, n: r.n, pct: Math.round(pct) }))}</title></circle>`;
     }).join("");
     /* 图例百分数用最大余数法：逐项 Math.round 合计会是 99/101，读感不自洽 */
     const floors = rows.map((r) => Math.floor((r.n / total) * 100));
@@ -147,11 +153,11 @@
       `<div class="st-lg" data-i="${i}" style="--lc:${col(i)}"><i></i>`
       + `<span title="${esc(r.k)}">${esc(r.k)}</span><b>${r.n}</b><em>${floors[i]}%</em></div>`
     ).join("");
-    box.innerHTML = `<svg viewBox="0 0 36 36" role="img" aria-label="文章类型构成">`
+    box.innerHTML = `<svg viewBox="0 0 36 36" role="img" aria-label="${esc(t("donutAria", "文章类型构成"))}">`
       + `<circle cx="18" cy="18" r="15.9155" style="fill:none;stroke:var(--line);stroke-width:3.6"/>`
       + segs
       + `<text x="18" y="16.6" text-anchor="middle" class="don-v">${total}</text>`
-      + `<text x="18" y="21.2" text-anchor="middle" class="don-k">篇 · ${nTypes || rows.length} 类</text></svg>`
+      + `<text x="18" y="21.2" text-anchor="middle" class="don-k">${esc(tf("donutCenter", "篇 · {types} 类", { types: nTypes || rows.length }))}</text></svg>`
       + `<div class="st-legend">${legend}</div>`;
     const segEls = [...box.querySelectorAll(".seg")];
     const lgEls = [...box.querySelectorAll(".st-lg")];
@@ -184,7 +190,7 @@
       byDay[k] = (byDay[k] || 0) + 1;
     });
     const days = Object.keys(byDay).sort();
-    if (!days.length) { box.innerHTML = '<p class="st-none">无发表日期数据</p>'; return; }
+    if (!days.length) { box.innerHTML = `<p class="st-none">${esc(t("noPub", "无发表日期数据"))}</p>`; return; }
     const t0 = new Date(days[0] + "T00:00:00Z");
     const N = Math.max(1, Math.round((new Date(days[days.length - 1] + "T00:00:00Z") - t0) / 864e5));
     const W = Math.max(320, box.clientWidth || 640), H = 200;
@@ -243,7 +249,7 @@
         const b = box.getBoundingClientRect();
         const r = h.getBoundingClientRect();
         const x = Math.max(46, Math.min(b.width - 46, r.left + r.width / 2 - b.left));
-        tip.innerHTML = `<b>${p.k.slice(5)}</b> · 累计 ${p.n} 篇（+${p.add}）`;
+        tip.innerHTML = `<b>${p.k.slice(5)}</b> · ${esc(tf("growthTip", "累计 {n} 篇（+{add}）", { n: p.n, add: p.add }))}`;
         tip.style.left = x + "px";
         tip.style.top = (r.top - b.top) + "px";
         tip.style.opacity = 1;
@@ -272,7 +278,7 @@
   function renderCloud(box, rows) {
     const restore = unhideBox(box);
     box.innerHTML = "";
-    if (!rows.length) { box.innerHTML = '<p class="st-none">无数据</p>'; restore(); return; }
+    if (!rows.length) { box.innerHTML = `<p class="st-none">${esc(t("nodata", "无数据"))}</p>`; restore(); return; }
     const W = Math.max(280, box.clientWidth), H = Math.max(200, box.clientHeight);
     const small = W < 480;
     const data = rows.slice(0, small ? 16 : 32);
@@ -355,7 +361,7 @@
 
   function render() {
     const list = filtered();
-    el("st-count").textContent = `命中 ${list.length} / ${DATA.length} 篇`;
+    el("st-count").textContent = tf("count", "命中 {n} / {total} 篇", { n: list.length, total: DATA.length });
     el("st-empty").hidden = list.length > 0;
     grid.style.visibility = list.length ? "visible" : "hidden";
 
@@ -366,7 +372,7 @@
     const typeRows = countBy(list, (d) => d.at);
     const donutRows = typeRows.slice(0, 5);
     const restN = typeRows.slice(5).reduce((s, r) => s + r.n, 0);
-    if (restN > 0) donutRows.push({ k: "其他", n: restN });
+    if (restN > 0) donutRows.push({ k: t("other", "其他"), n: restN });
     renderDonut(el("st-types"), donutRows, typeRows.length);
     renderBars(el("st-journals"), countBy(list, (d) => d.j, 10));
     renderCloud(el("st-kwc"), countBy(list, (d) => d.kw, 34));
@@ -402,26 +408,26 @@
           .filter((r) => r.ok);
         countUp(viewsEl, rows.reduce((s, r) => s + r.n, 0));
         const top = rows.slice().sort((a, b) => b.n - a.n || a.rnd - b.rnd).slice(0, 5);
-        if (!top.length) { rankBox.innerHTML = '<p class="st-none">暂无浏览数据</p>'; return; }
+        if (!top.length) { rankBox.innerHTML = `<p class="st-none">${esc(t("noViewData", "暂无浏览数据"))}</p>`; return; }
         const max = top[0].n || 1;
         rankBox.innerHTML = top.map((r, i) => {
           const medal = i === 0 ? " top" : i < 3 ? " pod" : "";
-          const sub = [r.j || "期刊未知", r.y].filter(Boolean).join(" · ");
+          const sub = [r.j || t("journalUnknown", "期刊未知"), r.y].filter(Boolean).join(" · ");
           return `<div class="st-rank${medal}" style="--w:${Math.max(6, Math.round((r.n / max) * 100))}%">`
             + `<span class="rk">${i + 1}</span>`
-            + `<span class="tt"><a href="../${r.id}/" title="${esc(r.t)}">${esc(r.t)}</a>`
+            + `<span class="tt"><a href="${FIG_BASE}${esc(r.id)}/" title="${esc(r.t)}">${esc(r.t)}</a>`
             + `<small>${esc(sub)}</small></span>`
-            + `<span class="n">${r.n} 次</span></div>`;
+            + `<span class="n">${esc(tf("viewUnit", "{n} 次", { n: r.n }))}</span></div>`;
         }).join("");
       })
       .catch(() => {
         viewsEl.textContent = "—";
-        rankBox.innerHTML = '<p class="st-none">浏览数据获取失败（统计服务不可达）</p>';
+        rankBox.innerHTML = `<p class="st-none">${esc(t("viewFail", "浏览数据获取失败（统计服务不可达）"))}</p>`;
       });
   } else {
     viewsEl.textContent = "—";
-    viewsEl.title = "部署后按访客实际浏览计入";
-    rankBox.innerHTML = '<p class="st-none">本地预览无浏览统计（部署后按访客实际浏览计入）</p>';
+    viewsEl.title = t("viewTitle", "部署后按访客实际浏览计入");
+    rankBox.innerHTML = `<p class="st-none">${esc(t("viewPreview", "本地预览无浏览统计（部署后按访客实际浏览计入）"))}</p>`;
   }
 
   /* ── 词云 tab 切换（两个云都随筛选重渲染，切 tab 只是显隐）── */

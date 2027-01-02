@@ -945,6 +945,10 @@ footer.site a:hover{color:var(--accent)}
 /* ── English landing / about pages (/en/) ─────────────────────────────
    Scoped to .en-page so the existing Chinese pages are untouched.
    Reuses the same tokens, header/footer, card and prose styles. */
+.skip{position:absolute;left:-9999px;top:0;z-index:100;padding:9px 16px;border:1px solid var(--accent);border-radius:6px;background:var(--bg);color:var(--accent);font-family:var(--mono);font-size:var(--fs-sm)}
+
+.skip:focus{left:12px;top:12px}
+
 .en-page .skip{position:absolute;left:-9999px;top:0;z-index:100;padding:9px 16px;border:1px solid var(--accent);border-radius:6px;background:var(--bg);color:var(--accent);font-family:var(--mono);font-size:var(--fs-sm)}
 .en-page .skip:focus{left:12px;top:12px}
 .en-page .mnav-brand img{display:block;object-fit:cover}

@@ -171,6 +171,24 @@ HREFLANG_TO_OG = {"zh-CN": "zh_CN", "en": "en_US", "es": "es_ES", "fr": "fr_FR"}
 SEARCH_PREFIX = {"zh": "", "en": "/en", "es": "/es", "fr": "/fr"}
 
 
+def ensure_html_lang(doc: str, loc: str) -> tuple[str, bool]:
+    """Keep the root <html lang> in sync with the localized directory."""
+    code = HREFLANG.get(loc)
+    if not code:
+        return doc, False
+    m = re.search(r"<html\b[^>]*>", doc, re.I)
+    if not m:
+        return doc, False
+    tag = m.group(0)
+    if re.search(r"\blang=[\"'][^\"']*[\"']", tag, re.I):
+        new_tag = re.sub(r"\blang=[\"'][^\"']*[\"']", f'lang="{code}"', tag, count=1, flags=re.I)
+    else:
+        new_tag = tag[:-1] + f' lang="{code}">'
+    if new_tag == tag:
+        return doc, False
+    return doc[:m.start()] + new_tag + doc[m.end():], True
+
+
 def ensure_og_meta(doc: str, loc: str, links: list[tuple[str, str]]) -> tuple[str, bool]:
     """Ensure og:locale / og:locale:alternate / og:image:alt are complete.
 
@@ -343,7 +361,7 @@ def replace_meta(doc: str, key: str, value: str) -> str:
         if not re.search(r'\bcontent=["\']', tag, re.I):
             return tag
         return re.sub(
-            r'(\bcontent=["\']).*?(["\'])',
+            r'(\bcontent=(["\'])).*?\2',
             lambda mm: mm.group(1) + escaped + mm.group(2),
             tag, count=1, flags=re.I | re.S,
         )
@@ -653,6 +671,10 @@ def process_page(path: Path, stats: dict) -> None:
         if action_changed:
             stats["search_action_pages"] += 1
 
+    doc, lang_changed = ensure_html_lang(doc, loc)
+    if lang_changed:
+        stats["lang_pages"] = stats.get("lang_pages", 0) + 1
+
     if not IS_GEO:
         upgraded = upgrade_main_landmark(doc)
         if upgraded != doc:
@@ -696,7 +718,7 @@ def process_page(path: Path, stats: dict) -> None:
         if "desc" in ov:
             new_desc = ov["desc"]
         else:
-            new_desc = cut_text(cur_desc, DESC_MAX) if len(desc_m.group(1)) > DESC_MAX else cur_desc
+            new_desc = cut_text(cur_desc, DESC_MAX) if esc_len(cur_desc) > DESC_MAX else cur_desc
         if new_desc != cur_desc:
             doc = set_desc(doc, new_desc)
             stats["desc_changed"] += 1
@@ -710,7 +732,7 @@ def process_page(path: Path, stats: dict) -> None:
 def main() -> int:
     stats = {"pages": 0, "changed": 0, "hreflang_pages": 0,
              "title_changed": 0, "desc_changed": 0, "main_upgraded": 0,
-             "og_pages": 0, "search_action_pages": 0, "schema_pages": 0}
+             "og_pages": 0, "search_action_pages": 0, "schema_pages": 0, "lang_pages": 0}
     for path in sorted(SITE.rglob("*.html")):
         if "/assets/" in path.as_posix():
             continue
@@ -720,7 +742,7 @@ def main() -> int:
           f"（hreflang {stats['hreflang_pages']}，OG {stats['og_pages']}，"
           f"SearchAction {stats['search_action_pages']}，标题 {stats['title_changed']}，"
           f"描述 {stats['desc_changed']}，main 地标 {stats.get('main_upgraded', 0)}，"
-          f"结构化数据 {stats.get('schema_pages', 0)}）")
+          f"结构化数据 {stats.get('schema_pages', 0)}，html lang {stats.get('lang_pages', 0)}）")
     return 0
 
 

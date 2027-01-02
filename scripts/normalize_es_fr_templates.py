@@ -38,6 +38,22 @@ REPL = {
         ("Tendencias en ecología y evolución", "Trends in Ecology & Evolution"),
         ("<h2>Abstracto</h2>", "<h2>Resumen</h2>"),
         ("Resumen: INTRODUCCIÓN", "Resumen completo: INTRODUCCIÓN"),
+        ("<span class=\"flabel\">Diario</span>", "<span class=\"flabel\">Revista</span>"),
+        ("<dt>Diario</dt>", "<dt>Revista</dt>"),
+        ("<dt>paginas</dt>", "<dt>Páginas</dt>"),
+        ("<dt>Publicado por primera vez en línea.</dt><dd>Verdadero</dd>", "<dt>Publicado por primera vez en línea</dt><dd>Sí</dd>"),
+        ("<dt>Publicado por primera vez en línea.</dt><dd>Falso</dd>", "<dt>Publicado por primera vez en línea</dt><dd>No</dd>"),
+        ("<dt>Tipo de artículo</dt><dd>Revisar</dd>", "<dt>Tipo de artículo</dt><dd>Revisión</dd>"),
+        ("<dt>Tipo de artículo</dt><dd>Destacar</dd>", "<dt>Tipo de artículo</dt><dd>Foco</dd>"),
+        ("<dt>Tipo de artículo</dt><dd>Asuntos que surgen</dd>", "<dt>Tipo de artículo</dt><dd>Cuestiones emergentes</dd>"),
+        ("<dt>Tipo de artículo</dt><dd>A fondo</dd>", "<dt>Tipo de artículo</dt><dd>En profundidad</dd>"),
+        ("<dt>Tipo de artículo</dt><dd>Ciencia y sociedad</dd>", "<dt>Tipo de artículo</dt><dd>Ciencia y Sociedad</dd>"),
+        ('<label for="enPaperJournal">Diario</label>', '<label for="enPaperJournal">Revista</label>'),
+        ('<option value="journal_az">Diario A-Z</option>', '<option value="journal_az">Revista A-Z</option>'),
+        ('<option value="">All</option>', '<option value="">Todos</option>'),
+        ("Registro en inglés de MacroBiodiv", "Ficha de MacroBiodiv"),
+        ("MacroBiodiv English record", "Ficha de MacroBiodiv"),
+        ("MacroBiodiv French record", "Ficha de MacroBiodiv"),
     ],
     "fr": [
         ("La plage de journaux sélectionnée est la suivante :", "La sélection de revues est la suivante :"),
@@ -77,6 +93,19 @@ REPL = {
         ("contractions de gamme", "contractions d’aire de répartition"),
         ("contraction de gamme", "contraction d’aire de répartition"),
         ("extension de gamme", "extension d’aire de répartition"),
+        ("<span class=\"flabel\">Journal</span>", "<span class=\"flabel\">Revue</span>"),
+        ("<dt>Journal</dt>", "<dt>Revue</dt>"),
+        ("<dt>Publié pour la première fois en ligne</dt><dd>Vrai</dd>", "<dt>Publié pour la première fois en ligne</dt><dd>Oui</dd>"),
+        ("<dt>Publié pour la première fois en ligne</dt><dd>Faux</dd>", "<dt>Publié pour la première fois en ligne</dt><dd>Non</dd>"),
+        ("<dt>Type d'article</dt><dd>Revoir</dd>", "<dt>Type d'article</dt><dd>Revue</dd>"),
+        ("<dt>Type d'article</dt><dd>Avis</dd>", "<dt>Type d'article</dt><dd>Opinion</dd>"),
+        ("<dt>Type d'article</dt><dd>Mettre en lumière</dd>", "<dt>Type d'article</dt><dd>En lumière</dd>"),
+        ('<label for="enPaperJournal">Journal</label>', '<label for="enPaperJournal">Revue</label>'),
+        ('<option value="journal_az">Journal A à Z</option>', '<option value="journal_az">Revue A à Z</option>'),
+        ('<option value="">All</option>', '<option value="">Tous</option>'),
+        ("MacroBiodiv French record", "Fiche MacroBiodiv"),
+        ("MacroBiodiv English record", "Fiche MacroBiodiv"),
+        ("<span>Cellule</span>", "<span>Cell</span>"),
     ],
 }
 
@@ -246,6 +275,247 @@ def inject_911_abstracts(changed: list[str]) -> None:
             changed.append(str(page.relative_to(SITE)))
 
 
+CANON_JOURNALS = {
+    "Nature Communications",
+    "Nature Ecology & Evolution",
+    "Science",
+    "Nature Reviews Biodiversity",
+    "Science Advances",
+    "Trends in Ecology & Evolution",
+    "Nature",
+    "One Earth",
+    "Nature Climate Change",
+    "Nature Sustainability",
+    "Nature Cities",
+    "Nature Plants",
+    "Nature Food",
+    "Nature Geoscience",
+    "Nature Reviews Earth & Environment",
+    "Nature Reviews Microbiology",
+    "Nature Water",
+    "Cell",
+    "Nature Methods",
+    "Nature Microbiology",
+}
+
+ARTICLE_TYPE_LABELS = {
+    "es": {
+        "Article": "Artículo",
+        "Review": "Revisión",
+        "Perspective": "Perspectiva",
+        "Opinion": "Opinión",
+        "Comment": "Comentario",
+        "Editorial": "Editorial",
+        "Letter": "Carta",
+        "Expert Voice": "Voz experta",
+        "Spotlight": "Foco",
+        "Correspondence": "Correspondencia",
+        "Matters Arising": "Cuestiones emergentes",
+        "In Depth": "En profundidad",
+        "Policy Article": "Artículo de política",
+        "Science & Society": "Ciencia y Sociedad",
+    },
+    "fr": {
+        "Article": "Article",
+        "Review": "Revue",
+        "Perspective": "Perspective",
+        "Opinion": "Opinion",
+        "Comment": "Commentaire",
+        "Editorial": "Éditorial",
+        "Letter": "Lettre",
+        "Expert Voice": "Voix d'expert",
+        "Spotlight": "En lumière",
+        "Correspondence": "Correspondance",
+        "Matters Arising": "Questions soulevées",
+        "In Depth": "En profondeur",
+        "Policy Article": "Article de politique",
+        "Science & Society": "Science & Société",
+    },
+}
+
+JOURNAL_VARIANTS = {
+    "es": {
+        "Ciencia": "Science",
+        "Ciencia avanzada": "Science Advances",
+        "Naturaleza": "Nature",
+        "Naturaleza, Ecología y Evolución": "Nature Ecology & Evolution",
+        "comuna nacional": "Nature Communications",
+        "comida nacional": "Nature Food",
+        "Comida Nat": "Nature Food",
+        "Comida Natural": "Nature Food",
+        "Plantas naturales": "Nature Plants",
+        "Plantas Naturales": "Nature Plants",
+        "Plantas Nat": "Nature Plants",
+        "Biodiversidad Nacional Rev": "Nature Reviews Biodiversity",
+        "Naturaleza Comentarios Biodiversidad": "Nature Reviews Biodiversity",
+        "Reseñas de la naturaleza Tierra y medio ambiente": "Nature Reviews Earth & Environment",
+        "Nat Rev Medio Ambiente de la Tierra": "Nature Reviews Earth & Environment",
+        "Reseñas de Naturaleza Tierra y Medio Ambiente": "Nature Reviews Earth & Environment",
+        "Sostenibilidad de la naturaleza": "Nature Sustainability",
+        "Naturaleza Sostenibilidad": "Nature Sustainability",
+        "Naturaleza Geociencia": "Nature Geoscience",
+        "Geociencias de la naturaleza": "Nature Geoscience",
+        "naturaleza agua": "Nature Water",
+        "Agua Natural": "Nature Water",
+        "Métodos de la naturaleza": "Nature Methods",
+        "Métodos de la Naturaleza": "Nature Methods",
+        "Métodos Nat": "Nature Methods",
+        "Naturaleza Comentarios Microbiología": "Nature Reviews Microbiology",
+        "Nature Reviews Microbiología": "Nature Reviews Microbiology",
+        "Microbiología de la naturaleza": "Nature Microbiology",
+        "Microbiología de la Naturaleza": "Nature Microbiology",
+        "Nat Microbiol": "Nature Microbiology",
+        "Celúla": "Cell",
+        "Celda": "Cell",
+        "Ciudades Nacionales": "Nature Cities",
+        "Nat Ecol Evol": "Nature Ecology & Evolution",
+    },
+    "fr": {
+        "Avancé en sciences": "Science Advances",
+        "Sciences": "Science",
+        "Nourriture Nat": "Nature Food",
+        "Nat Comm": "Nature Communications",
+        "Nat Rev Terre Environ": "Nature Reviews Earth & Environment",
+        "Cellule": "Cell",
+        "Nat Ecol Evol": "Nature Ecology & Evolution",
+        "Nat Clim Chang": "Nature Climate Change",
+        "Plantes Nat": "Nature Plants",
+        "Villes Nat": "Nature Cities",
+        "Eau Nat": "Nature Water",
+        "Méthodes Nat": "Nature Methods",
+        "Géosciences de la nature": "Nature Geoscience",
+    },
+}
+
+FIGCAPTION_PREFIX = {
+    "Nat Commun": "Nature Communications",
+    "Nat Ecol Evol": "Nature Ecology & Evolution",
+    "Ciencia": "Science",
+    "Sciences": "Science",
+    "Nat Rev Biodivers": "Nature Reviews Biodiversity",
+    "Avance científico": "Science Advances",
+    "Sci Adv": "Science Advances",
+    "Tendencias en Ecología y Evolución": "Trends in Ecology & Evolution",
+    "Naturaleza": "Nature",
+    "Nature": "Nature",
+    "One Earth": "One Earth",
+    "Nat Clim Chang": "Nature Climate Change",
+    "Nat Sustain": "Nature Sustainability",
+    "Plantas Nat": "Nature Plants",
+    "Plantes Nat": "Nature Plants",
+    "Ciudades Nacionales": "Nature Cities",
+    "Villes Nat": "Nature Cities",
+    "Comida Nat": "Nature Food",
+    "Nat Food": "Nature Food",
+    "Nat Geosci": "Nature Geoscience",
+    "Agua Natural": "Nature Water",
+    "Eau Nat": "Nature Water",
+    "Nat Rev Medio Ambiente de la Tierra": "Nature Reviews Earth & Environment",
+    "Nat Rev Earth Environ": "Nature Reviews Earth & Environment",
+    "Nat Rev Microbiol": "Nature Reviews Microbiology",
+    "Nat Microbiol": "Nature Microbiology",
+    "Celda": "Cell",
+    "Cellule": "Cell",
+    "Métodos Nat": "Nature Methods",
+    "Science Advances": "Science Advances",
+    "Science": "Science",
+    "Biodiversité": "Nature Reviews Biodiversity",
+}
+
+
+def fix_journal_markup(s: str, loc: str) -> str:
+    esc = lambda t: html.escape(t, quote=False)
+    variants = dict(JOURNAL_VARIANTS[loc])
+    # The filter chips carry the canonical journal name in data-v; use that
+    # mapping to repair the translated labels wherever they appear.
+    for m in re.finditer(r'<button[^>]*class="chip"[^>]*data-v="([^"]+)"[^>]*>(.*?)<i class="n">', s, re.S):
+        canonical = html.unescape(m.group(1))
+        label = html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+        if canonical in CANON_JOURNALS and label:
+            variants.setdefault(label, canonical)
+
+    def repl_chip(m: re.Match) -> str:
+        head, v, attrs = m.group(1), m.group(2), m.group(3)
+        canonical = html.unescape(v)
+        if canonical in CANON_JOURNALS:
+            return f"{head}{v}{attrs}{v}<i class=\"n\">"
+        label = ARTICLE_TYPE_LABELS.get(loc, {}).get(canonical)
+        if label:
+            return f"{head}{v}{attrs}{esc(label)}<i class=\"n\">"
+        return m.group(0)
+
+    s = re.sub(
+        r'(<button[^>]*class="chip"[^>]*data-v=")([^"]+)("[^>]*>)(.*?)(<i class="n">)',
+        lambda m: f"{m.group(1)}{m.group(2)}{m.group(3)}"
+        + (
+            m.group(2)
+            if html.unescape(m.group(2)) in CANON_JOURNALS
+            else esc(ARTICLE_TYPE_LABELS.get(loc, {}).get(html.unescape(m.group(2)), ""))
+            or m.group(4)
+        )
+        + m.group(5),
+        s,
+        flags=re.S,
+    )
+
+    def repl_cj(m: re.Match) -> str:
+        title = html.unescape(m.group(1))
+        inner = html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+        canonical = (
+            variants.get(inner)
+            or variants.get(title)
+            or (inner if inner in CANON_JOURNALS else None)
+            or (title if title in CANON_JOURNALS else None)
+        )
+        if not canonical:
+            return m.group(0)
+        return f'<span class="c-j" title="{esc(canonical)}">{esc(canonical)}</span>'
+
+    s = re.sub(r'<span class="c-j"[^>]*title="([^"]*)"[^>]*>(.*?)</span>', repl_cj, s, flags=re.S)
+
+    def repl_fc(m: re.Match) -> str:
+        text = html.unescape(m.group(1)).strip()
+        prefix = text.split("·", 1)[0].strip()
+        canonical = FIGCAPTION_PREFIX.get(prefix)
+        if not canonical and text in CANON_JOURNALS:
+            canonical = text
+        return f"<figcaption>{esc(canonical)}</figcaption>" if canonical else m.group(0)
+
+    s = re.sub(r"<figcaption>(.*?)</figcaption>", repl_fc, s, flags=re.S)
+    return s
+
+
+def fix_journal_names() -> int:
+    """Copy journal proper names from /en/paper pages so ES/FR never show machine-translated titles."""
+    en_root = SITE / "en" / "paper"
+    if not en_root.exists():
+        return 0
+    fixed = 0
+    for loc, label in (("es", "Revista"), ("fr", "Revue")):
+        for p in sorted((SITE / loc / "paper").glob("*/index.html")):
+            en_page = en_root / p.parent.name / "index.html"
+            if not en_page.exists():
+                continue
+            en_html = en_page.read_text(encoding="utf-8", errors="ignore")
+            m_en = re.search(r"<dt>Journal</dt><dd>(.*?)</dd>", en_html, re.S)
+            if not m_en:
+                continue
+            journal_html = m_en.group(1)
+            s = p.read_text(encoding="utf-8")
+            new_s, n = re.subn(
+                rf"<dt>{label}</dt><dd>.*?</dd>",
+                lambda _m: f"<dt>{label}</dt><dd>{journal_html}</dd>",
+                s,
+                count=1,
+                flags=re.S,
+            )
+            if n and new_s != s:
+                p.write_text(new_s, encoding="utf-8")
+                sync_gz(p)
+                fixed += 1
+    return fixed
+
+
 def main() -> int:
     changed: list[str] = []
     doi_map = build_doi_fix_map()
@@ -261,18 +531,22 @@ def main() -> int:
             for a, b in pairs:
                 s = s.replace(a, b)
             if loc == "es":
+                s = re.sub(r"\b(\d+) paginas\b", r"\1 páginas", s)
                 fixed = fix_dois(s, doi_map)
                 if fixed != s:
                     print(f"[doi] {f.relative_to(SITE)}")
                     s = fixed
             else:
                 s = fix_fr_dates(s)
+            if f.suffix == ".html":
+                s = fix_journal_markup(s, loc)
             if s != orig:
                 f.write_text(s, encoding="utf-8")
                 sync_gz(f)
                 changed.append(str(f.relative_to(SITE)))
     inject_911_abstracts(changed)
-    print(f"[macro i18n normalize] files changed={len(changed)}")
+    journals_fixed = fix_journal_names()
+    print(f"[macro i18n normalize] files changed={len(changed)} journal_files_fixed={journals_fixed}")
     return 0
 
 

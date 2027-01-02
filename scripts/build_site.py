@@ -1927,6 +1927,62 @@ def minify_asset(src: Path, dst: Path) -> None:
         shutil.copyfile(src, dst)
 
 
+def fix_missing_legacy_covers(site: Path) -> None:
+    """占位封面清理后兜底：本地化旧壳页/旧数据仍引用已不存在的 /assets/covers/* 时改回 logo.png。
+
+    只替换磁盘上确实不存在的旧封面文件，若将来某篇文献重新上传真实封面则原样保留。
+    文案数据文件（papers-data-es/fr.js）内容变化后同步刷新引用它们的 ?v= 版本号。
+    """
+    logo = site / "assets" / "logo.png"
+    if not logo.is_file():
+        return
+    ver = hashlib.sha1(logo.read_bytes()).hexdigest()[:8]
+    logo_rel = f"/assets/logo.png?v={ver}"
+    logo_abs = f"https://macrobiodiv.zbhgis.com/assets/logo.png?v={ver}"
+    covers_dir = site / "assets" / "covers"
+    pat = re.compile(
+        r"(?P<prefix>https://macrobiodiv\.zbhgis\.com)?/assets/covers/"
+        r"(?P<name>[A-Za-z0-9._-]+\.(?:png|jpe?g|webp|gif|svg))(?:\?v=[0-9a-f]{8})?"
+    )
+    text_suffixes = {".html", ".js", ".json", ".xml", ".txt"}
+
+    def repl(m: re.Match) -> str:
+        if (covers_dir / m.group("name")).is_file():
+            return m.group(0)
+        return logo_abs if m.group("prefix") else logo_rel
+
+    changed_files = 0
+    for p in sorted(site.rglob("*")):
+        if not p.is_file() or p.name.endswith(".gz") or p.suffix.lower() not in text_suffixes:
+            continue
+        try:
+            text = p.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        if "/assets/covers/" not in text:
+            continue
+        new = pat.sub(repl, text)
+        if new != text:
+            p.write_text(new, encoding="utf-8", newline="\n")
+            changed_files += 1
+
+    # 本地化文案数据若被改写，页面引用必须换成新哈希（配合 immutable 缓存）
+    ref_pat = re.compile(r"(/assets/papers-data-(?:es|fr)\.js)\?v=[0-9a-f]{8}")
+    for loc in ("es", "fr"):
+        data_f = site / "assets" / f"papers-data-{loc}.js"
+        if not data_f.is_file():
+            continue
+        h = hashlib.sha1(data_f.read_bytes()).hexdigest()[:8]
+        for hp in site.rglob("*.html"):
+            t = hp.read_text(encoding="utf-8")
+            n = ref_pat.sub(lambda m: f"{m.group(1)}?v={h}" if f"papers-data-{loc}.js" in m.group(1) else m.group(0), t)
+            if n != t:
+                hp.write_text(n, encoding="utf-8", newline="\n")
+                changed_files += 1
+    if changed_files:
+        print(f"· 失效旧封面引用兜底为 logo.png：{changed_files} 个文件")
+
+
 def precompress(site: Path) -> None:
     """为全部文本产物（含 HTML）预生成同名 .gz，nginx gzip_static 直出。
     覆盖 HTML / CSS / JS / JSON / XML / TXT / SVG；HTML 仍保持 no-cache + 304，
@@ -1991,22 +2047,27 @@ def main() -> int:
     (SITE / "assets").mkdir(parents=True, exist_ok=True)
     # GENERATED 集合内的文件由后面的专门步骤处理（style.css 原样写出、papers.js
     # 要注入 window.MBD 配置、*-data.js 为构建期生成）——原样拷贝会覆盖掉成品
-    GENERATED = {"style.css", "papers.js", "papers-data.js", "weekly-data.js", "stats-data.js"}
+    GENERATED = {"style.css", "papers.js", "papers-data.js", "weekly-data.js", "stats-data.js", "logo-sm.png"}
     for f in ASSETS_SRC.glob("*"):
-        if f.is_file() and f.name not in GENERATED:
+        if f.is_file() and f.name not in GENERATED and f.name != "logo_source.png":
             minify_asset(f, SITE / "assets" / f.name)   # js/css 构建期注释剥离，其余原样拷贝
-    # logo-sm.png：首页 h1 用的 2 倍高分小图（高 ≤116px + 256 色量化）。65KB 的
-    # logo.png 只留给 og:image 兜底（爬虫侧），页面首载不再付全尺寸（Pillow 缺失时
-    # 回退原图拷贝，不阻断构建）
-    try:
-        from PIL import Image
-        with Image.open(ASSETS_SRC / "logo.png") as im:
-            im = im.copy()
-            im.thumbnail((400, 116), Image.LANCZOS)
-            im.quantize(colors=256, method=Image.FASTOCTREE).save(
-                SITE / "assets" / "logo-sm.png", "PNG", optimize=True)
-    except Exception:
-        shutil.copyfile(ASSETS_SRC / "logo.png", SITE / "assets" / "logo-sm.png")
+    # logo-sm.png：首页 h1 用的 2 倍高分小图（高 ≤116px + 256 色量化，~3KB）。
+    # 优先用 assets_src/logo-sm.png（入库预生成，无 Pillow 也能稳定产出小图）；
+    # 缺失时才走 Pillow 生成，最后才回退原图。logo.png 仅留给 og:image / JSON-LD。
+    # logo_source.png 是 gen_logo.py 的源图，不随站点发布。
+    logo_sm_src = ASSETS_SRC / "logo-sm.png"
+    if logo_sm_src.is_file():
+        shutil.copyfile(logo_sm_src, SITE / "assets" / "logo-sm.png")
+    else:
+        try:
+            from PIL import Image
+            with Image.open(ASSETS_SRC / "logo.png") as im:
+                im = im.copy()
+                im.thumbnail((400, 116), Image.LANCZOS)
+                im.quantize(colors=256, method=Image.FASTOCTREE).save(
+                    SITE / "assets" / "logo-sm.png", "PNG", optimize=True)
+        except Exception:
+            shutil.copyfile(ASSETS_SRC / "logo.png", SITE / "assets" / "logo-sm.png")
 
     # 封面图整体随构建拷入站点（源文件在 assets_src/covers/，随 git 入库）。
     # 镜像式同步：管理端删过的封面不残留在构建产物里
@@ -2032,6 +2093,12 @@ def main() -> int:
     (SITE / "assets" / "papers.js").write_text(
         "window.MBD = " + json.dumps(inline, ensure_ascii=False) + ";\n" + minify_js(JS),
         encoding="utf-8", newline="")
+
+    # 本地化图库脚本：与中文 papers.js 同源，UI 文案按语言替换、卡片/搜索链接指向
+    # /<loc>/paper/<id>/ 与 /<loc>/search/，供 en/es/fr 首页复用完整交互图库。
+    from papers_intl import write_intl_papers_js
+    for _loc in ("en", "es", "fr"):
+        write_intl_papers_js(SITE, _loc, minify_js)
 
     # 全量元数据：首页网格与全站搜索页共用这一份数据（详情页没有内嵌数据，
     # 靠它实现跨页搜索）。se = 检索 haystack，构建期算好免去 JS 重复拼接。
@@ -2603,9 +2670,26 @@ def main() -> int:
     from build_en import build_en_pages
     build_en_pages(cfg, items, weekly_index)
 
-    # SEO/i18n 规范化：四语互指 hreflang + title/description 长度（先于 rail 注入以同步 .gz）
+    # SEO/i18n 规范化：四语互指 hreflang + title/description 长度 + main 地标（须先于本地化模板对齐，
+    # 中文模板及旧本地化页在此步骤后才有 <main>..<footer> 结构）。
     from fix_seo_i18n import main as fix_seo_i18n
     fix_seo_i18n()
+
+    # 本地化 RSS 订阅页（/en/rss/ /es/rss/ /fr/rss/，与 /rss/ 同版式同脚本）
+    try:
+        from localize_rss import main as _localize_rss
+        _localize_rss()
+    except Exception as _e:  # noqa: BLE001
+        print(f"! 本地化 RSS 页生成失败：{_e}")
+
+    # 本地化页面模板对齐：/en /es /fr 的统计、搜索、文献详情、每周速递详情
+    # 复用中文动态模板（STATS_L10N / papers.<loc>.js），避免旧静态模板残留。
+    from align_localized_pages import align_all as _align_localized_pages
+    _align_stats = _align_localized_pages()
+    print(f"· 本地化页面模板对齐：{_align_stats}")
+
+    # 已清理的占位封面：旧本地化壳页/旧数据里残留的 /assets/covers/* 统一兜底到 logo.png
+    fix_missing_legacy_covers(SITE)
 
     # 右侧工具栏语言切换（zh/en/es/fr 全站 .fab 最上方）
     from inject_rail_lang import inject_rail_lang
@@ -2616,6 +2700,20 @@ def main() -> int:
     from patch_esfr_images import patch_esfr_images
     img_stats = patch_esfr_images()
     print(f"· ES/FR 图片响应式补丁：宽高 {img_stats['dims']} 张，WebP 展示档 {img_stats['disp']} 页，灯箱 {img_stats['lb']} 页")
+
+    # 顶部语言切换统一为四语下拉（zh/en/es/fr 全站一致）
+    from normalize_lang_switch import Normalizer as _NormalizeLangSwitch
+    _NormalizeLangSwitch(SITE, "https://macrobiodiv.zbhgis.com").process()
+
+    # 本地化顶部导航与中文结构对齐（面包屑 + 四项主导航，保持仅语言变化）
+    from normalize_localized_nav import main as _normalize_localized_nav
+    import sys as _sys
+    _old_argv = _sys.argv[:]
+    _sys.argv = ["normalize_localized_nav", "--site", str(SITE)]
+    try:
+        _normalize_localized_nav()
+    finally:
+        _sys.argv = _old_argv
 
     precompress(SITE)
 

@@ -16,7 +16,7 @@ Thumbs.db
 # 本地工具与临时文件
 .trae/
 .zcode/
-debug.log
+*.log
 
 # 周报回收站（管理界面软删除的本机暂存，不进仓库；已发布周报在 git 历史里仍有底）
 content/.trash/
